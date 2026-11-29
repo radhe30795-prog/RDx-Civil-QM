@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "./routers";
 import { getDb } from "./db";
+import { runMigrations } from "./migrate";
 import { sessions, users } from "../drizzle/schema";
 import { eq, and, gt } from "drizzle-orm";
 import type { Context } from "./trpc";
@@ -36,6 +37,20 @@ async function resolveUser(req: express.Request): Promise<SafeUser | null> {
 }
 
 async function start() {
+  // Apply pending DB migrations on every boot. Render's Node runtime never
+  // runs the Docker entrypoint, so without this the production DB keeps
+  // missing tables (testMasters.list 500 on 2026-11-29: test_masters did
+  // not exist). A failure must not take the whole site down — it is logged
+  // loudly and the server still starts.
+  try {
+    await runMigrations();
+  } catch (e) {
+    console.error(
+      "[qm] startup migrations FAILED — starting anyway, DB-backed endpoints may 500:",
+      e
+    );
+  }
+
   const app = express();
   app.use(express.json({ limit: "10mb" }));
 
