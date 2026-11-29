@@ -1,6 +1,6 @@
-import { Printer } from "lucide-react";
+import { Printer, Camera } from "lucide-react";
 import { trpc } from "../lib/trpc";
-import { getTestDef, computeTest } from "../../../shared/testDefinitions";
+import { getTestDef, computeTest, visibleFields, visibleCalcs } from "../../../shared/testDefinitions";
 
 /** Printable test report. */
 export default function ReportPage({ id }: { id: string }) {
@@ -14,6 +14,8 @@ export default function ReportPage({ id }: { id: string }) {
   const computed = def ? computeTest(def, entry.inputs || {}) : null;
   const results: Record<string, string> =
     (entry.results as any)?.values || computed?.formatted || {};
+  const showFields = def ? visibleFields(def, entry.inputs || {}) : [];
+  const showCalcs = def ? visibleCalcs(def, entry.inputs || {}) : [];
 
   const statusColor =
     entry.status === "Pass" ? "text-emerald-700" : entry.status === "Fail" ? "text-red-700" : entry.status === "Indicative" ? "text-sky-700" : "text-amber-700";
@@ -21,8 +23,14 @@ export default function ReportPage({ id }: { id: string }) {
   return (
     <div className="space-y-3">
       <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
-        <Printer size={18} /> Print Report
+        <Printer size={18} /> Print / Save as PDF
       </button>
+      {/* Per-test PDF: the print flow above is the PDF (Print → Save as PDF).
+          The SQM/NQM photo sheet for this project prints the inspection
+          photos attached to the same project/layer. */}
+      <a href={`/photos/${project?.id ?? ""}`} className="qm-btn qm-btn-accent no-print w-full">
+        <Camera size={18} /> SQM / NQM Photo Sheet (this project)
+      </a>
 
       <div className="qm-card">
         {/* Header */}
@@ -53,7 +61,7 @@ export default function ReportPage({ id }: { id: string }) {
             </h3>
             <table className="w-full text-sm">
               <tbody>
-                {def.fields.map((fld) => (
+                {showFields.map((fld) => (
                   <tr key={fld.key} className="border-b border-slate-100">
                     <td className="py-1.5 text-slate-600">
                       {fld.label}{fld.unit ? ` (${fld.unit})` : ""}
@@ -71,7 +79,7 @@ export default function ReportPage({ id }: { id: string }) {
             </h3>
             <table className="w-full text-sm">
               <tbody>
-                {def.calcs.map((c) => (
+                {showCalcs.map((c) => (
                   <tr key={c.key} className="border-b border-slate-100">
                     <td className="py-1.5 text-slate-600">
                       {c.label}{c.unit ? ` (${c.unit})` : ""}
@@ -115,6 +123,12 @@ export default function ReportPage({ id }: { id: string }) {
           <span className={`text-2xl font-black tracking-wide ${statusColor}`}>
             {entry.status.toUpperCase()}
           </span>
+          {def?.indicative && (
+            <p className="text-xs text-slate-500 mt-1">
+              Indicative only — rebound / NDT strength is an estimate from a generic correlation curve.
+              Not for acceptance; calibrate against cubes for the project mix.
+            </p>
+          )}
         </div>
 
         {/* Signatures */}

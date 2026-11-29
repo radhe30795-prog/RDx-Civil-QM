@@ -1,4 +1,5 @@
 import {
+  double,
   int,
   json,
   mysqlEnum,
@@ -82,6 +83,54 @@ export const testEntries = mysqlTable("test_entries", {
 });
 export type TestEntry = typeof testEntries.$inferSelect;
 export type InsertTestEntry = typeof testEntries.$inferInsert;
+
+// ---------------- Inspection workflow (DigiQM pattern, original RDx) ----------------
+// Project → Road Segment → Crust provision vs progress → layer-wise photo checklist
+export const roadSegments = mysqlTable("road_segments", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId"),
+  projectId: int("projectId").notNull(),
+  name: varchar("name", { length: 200 }).notNull(), // e.g. "Km 0+000 – 1+000"
+  roadName: varchar("roadName", { length: 200 }),
+  chainageFrom: varchar("chainageFrom", { length: 60 }),
+  chainageTo: varchar("chainageTo", { length: 60 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type RoadSegment = typeof roadSegments.$inferSelect;
+export type InsertRoadSegment = typeof roadSegments.$inferInsert;
+
+export const crustProvisions = mysqlTable("crust_provisions", {
+  id: int("id").autoincrement().primaryKey(),
+  segmentId: int("segmentId").notNull(),
+  layer: varchar("layer", { length: 40 }).notNull(), // Subgrade | GSB | WMM | WBM | DBM | BC | CC
+  designThicknessMm: int("designThicknessMm"),
+  designWidthM: double("designWidthM"),
+  remarks: text("remarks"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type CrustProvision = typeof crustProvisions.$inferSelect;
+
+export const inspectionChecks = mysqlTable("inspection_checks", {
+  id: int("id").autoincrement().primaryKey(),
+  segmentId: int("segmentId").notNull(),
+  layer: varchar("layer", { length: 40 }).notNull(),
+  checkDate: varchar("checkDate", { length: 20 }).notNull(), // YYYY-MM-DD
+  item: varchar("item", { length: 120 }).notNull(), // e.g. "Camber / cross-fall"
+  result: mysqlEnum("result", ["Pass", "Fail", "N/A"]).default("Pass").notNull(),
+  measuredValue: varchar("measuredValue", { length: 60 }),
+  unit: varchar("unit", { length: 20 }),
+  remarks: text("remarks"),
+  // Photo data URLs (client-downscaled JPEGs, max 3 per check) — on-device
+  // capture, stored with the check in the user's own database.
+  photos: json("photos").$type<string[]>().notNull().default([]),
+  checkedBy: varchar("checkedBy", { length: 120 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type InspectionCheck = typeof inspectionChecks.$inferSelect;
+export type InsertInspectionCheck = typeof inspectionChecks.$inferInsert;
 
 // ---------------- Consumption statements (RA bill format) ----------------
 export const consumptionStatements = mysqlTable("consumption_statements", {

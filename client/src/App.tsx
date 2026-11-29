@@ -1,4 +1,4 @@
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { trpc, getTrpcClient } from "./lib/trpc";
@@ -14,10 +14,23 @@ import PlannerPage from "./pages/PlannerPage";
 import CalculatorPage from "./pages/CalculatorPage";
 import LoginPage from "./pages/LoginPage";
 import UsersPage from "./pages/UsersPage";
+import InspectionPage from "./pages/InspectionPage";
+import PhotoSheetPage from "./pages/PhotoSheetPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import { FlaskConical } from "lucide-react";
 
 function Gate() {
   const { user, loading } = useAuth();
+  const [loc] = useLocation();
+
+  // Privacy policy is public — reachable without signing in (Play Store link).
+  if (loc === "/privacy") {
+    return (
+      <div className="min-h-screen max-w-md mx-auto bg-slate-100 px-3 py-3">
+        <PrivacyPage />
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -43,6 +56,10 @@ function Gate() {
         <Route path="/planner" component={PlannerPage} />
         <Route path="/calculator" component={CalculatorPage} />
         <Route path="/users" component={UsersPage} />
+        <Route path="/inspection" component={InspectionPage} />
+        <Route path="/photos/:projectId">
+          {(params) => <PhotoSheetPage projectId={params.projectId} />}
+        </Route>
         <Route path="/report/:id">
           {(params) => <ReportPage id={params.id} />}
         </Route>

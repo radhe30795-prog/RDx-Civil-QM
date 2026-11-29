@@ -3,6 +3,8 @@ import { CheckCircle2, XCircle, Clock, Info } from "lucide-react";
 import {
   TestDefinition,
   computeTest,
+  visibleFields,
+  visibleCalcs,
 } from "../../../shared/testDefinitions";
 
 interface Props {
@@ -24,6 +26,10 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
   });
 
   const result = useMemo(() => computeTest(def, inputs), [def, inputs]);
+
+  // Gradation presets: only the sieves in the chosen preset are shown.
+  const fields = useMemo(() => visibleFields(def, inputs), [def, inputs]);
+  const calcs = useMemo(() => visibleCalcs(def, inputs), [def, inputs]);
 
   const set = (key: string, val: string) =>
     setInputs((p) => ({ ...p, [key]: val }));
@@ -59,12 +65,20 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
       {/* Input fields */}
       <div className="qm-card space-y-3">
         <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Test readings</h3>
-        {def.fields.map((f) => (
+        {def.gradationPresets && (
+          <p className="text-xs text-slate-500">
+            Envelope: {(() => {
+              const p = def.gradationPresets.find((x) => x.label === inputs["preset"]) || def.gradationPresets[0];
+              return p.source;
+            })()} — verify against the project specification before acceptance.
+          </p>
+        )}
+        {fields.map((f) => (
           <div key={f.key}>
             <label className="qm-label">
               {f.label}
               {f.unit ? <span className="text-slate-400"> ({f.unit})</span> : null}
-              {f.required ? <span className="text-red-500"> *</span> : null}
+              {f.required || f.sieveKey ? <span className="text-red-500"> *</span> : null}
             </label>
             {f.type === "select" ? (
               <select
@@ -95,7 +109,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
       <div className="qm-card space-y-2">
         <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Calculated results</h3>
         <div className="divide-y divide-slate-100">
-          {def.calcs.map((c) => (
+          {calcs.map((c) => (
             <div key={c.key} className="flex justify-between py-2 text-sm">
               <span className="text-slate-600">
                 {c.label}

@@ -1,7 +1,7 @@
 // RDx Civil QM service worker — offline-first for app shell,
 // network-first for API. Offline test entries are queued in IndexedDB
 // by the app and synced when connectivity returns.
-const CACHE = "rdx-qm-v1";
+const CACHE = "rdx-qm-v2";
 const SHELL = ["/", "/index.html", "/manifest.json"];
 
 self.addEventListener("install", (e) => {

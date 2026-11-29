@@ -15,6 +15,8 @@ export interface TestField {
   required?: boolean;
   placeholder?: string;
   defaultValue?: string;
+  /** sieve key (e.g. "53") — field only applies when the selected gradation preset uses this sieve */
+  sieveKey?: string;
 }
 
 export interface TestCalc {
@@ -23,6 +25,8 @@ export interface TestCalc {
   unit?: string;
   decimals: number;
   formula: (g: CalcGetter) => number | null;
+  /** sieve key — calc only shown when the selected gradation preset uses this sieve */
+  sieveKey?: string;
 }
 
 export interface CalcGetter {
@@ -103,10 +107,14 @@ export interface TestDefinition {
   indicative?: boolean;
   /** MoRTH test frequencies per work item (for Test Planner) */
   frequency?: TestFrequency[];
+  /** gradation presets (only for the sieve-analysis test) — see shared/gradationPresets.ts */
+  gradationPresets?: GradationPreset[];
   fields: TestField[];
   calcs: TestCalc[];
   limits: TestLimit[];
 }
+
+import { GRADATION_PRESETS, SIEVE_CATALOG, getGradationPreset, sieveLabel, type GradationPreset } from "./gradationPresets";
 
 const n = (
   key: string,
@@ -405,28 +413,49 @@ const aggSieve: TestDefinition = {
   name: "Sieve Analysis",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
-  description: "Gradation of coarse/fine aggregate.",
+  description: "Gradation of coarse/fine aggregate. Pick a preset (GSB / WMM / WBM / BC / DBM / BM / SDBC / fine aggregate / OGPC / screening / seal coat) — sieve sizes and the MoRTH/IS passing envelope auto-fill, with per-sieve pass/fail. Envelopes per the published MoRTH/IS tables — verify against the project specification before acceptance.",
   frequency: [
     { qty: 500, unit: "cum", workItem: "WMM" },
   ],
+  gradationPresets: GRADATION_PRESETS,
   fields: [
+    sel("preset", "Gradation preset", GRADATION_PRESETS.map((p) => p.label), GRADATION_PRESETS[0].label),
     n("wt_total", "Total dry weight", "g"),
-    n("r_40", "Retained on 40 mm", "g"),
-    n("r_20", "Retained on 20 mm", "g"),
-    n("r_10", "Retained on 10 mm", "g"),
-    n("r_475", "Retained on 4.75 mm", "g"),
-    n("r_236", "Retained on 2.36 mm", "g"),
-    n("r_075", "Retained on 75 micron", "g"),
+    // Retained weight on each sieve in the union catalog. Only the sieves in
+    // the chosen preset are shown (TestForm filters by sieveKey) and only
+    // those count for completeness (computeTest). Required=false here on
+    // purpose — the preset decides which are required.
+    ...SIEVE_CATALOG.map((sv) => ({
+      key: `r_${sv.key}`,
+      label: `Retained on ${sv.label}`,
+      unit: "g",
+      type: "number" as FieldType,
+      required: false,
+      sieveKey: sv.key,
+    })),
   ],
-  calcs: [
-    { key: "p_20", label: "% Passing 20 mm", unit: "%", decimals: 1, formula: g => { const t=g.num("wt_total"); return t>0 ? (t-g.num("r_40")-g.num("r_20"))/t*100 : null; } },
-    { key: "p_10", label: "% Passing 10 mm", unit: "%", decimals: 1, formula: g => { const t=g.num("wt_total"); return t>0 ? (t-g.num("r_40")-g.num("r_20")-g.num("r_10"))/t*100 : null; } },
-    { key: "p_475", label: "% Passing 4.75 mm", unit: "%", decimals: 1, formula: g => { const t=g.num("wt_total"); return t>0 ? (t-g.num("r_40")-g.num("r_20")-g.num("r_10")-g.num("r_475"))/t*100 : null; } },
-    { key: "p_075", label: "% Passing 75 micron", unit: "%", decimals: 1, formula: g => { const t=g.num("wt_total"); const s=g.num("r_40")+g.num("r_20")+g.num("r_10")+g.num("r_475")+g.num("r_236")+g.num("r_075"); return t>0 ? (t-s)/t*100 : null; } },
-  ],
-  limits: [
-    { targetKey: "p_075", label: "Fines passing 75µ", max: 2, note: "Coarse agg. for concrete/BC: fines ≤ 2%" },
-  ],
+  calcs: SIEVE_CATALOG.map((sv) => ({
+    key: `p_${sv.key}`,
+    label: `% Passing ${sv.label}`,
+    unit: "%",
+    decimals: 1,
+    sieveKey: sv.key,
+    formula: ((sieve: { key: string; mm: number }) => (g: CalcGetter) => {
+      const t = g.num("wt_total");
+      if (!(t > 0)) return null;
+      // cumulative retained on this sieve and every coarser sieve.
+      // A sieve with no retained weight entered counts as 0 retained.
+      let retained = 0;
+      for (const c of SIEVE_CATALOG) {
+        if (c.mm >= sieve.mm) {
+          const v = g.num(`r_${c.key}`);
+          retained += isFinite(v) ? v : 0;
+        }
+      }
+      return (t - retained) / t * 100;
+    })(sv),
+  })),
+  limits: [],
 };
 
 const aggImpact: TestDefinition = {
@@ -1433,18 +1462,47 @@ const reboundToMpa = (r: number): number | null => {
 };
 
 // ---------- Rebound Hammer NDT (IS 13311 Part 2) — indicative ----------
+// Grid mode (DigiQM pattern): 3×3 / 4×4 / 5×5 test area, one reading per
+// grid point. Per-reading indicative cube strength from the generic
+// manufacturer correlation curve — INDICATIVE ONLY, not for acceptance;
+// project-specific calibration against cubes is required.
+export const RH_GRIDS = ["3×3 (9 readings)", "4×4 (16 readings)", "5×5 (25 readings)"] as const;
+
+export function reboundGridCount(grid: string | undefined | null): number {
+  if (!grid) return 0; // legacy entries (no grid stored): use all readings given
+  if (grid.startsWith("3")) return 9;
+  if (grid.startsWith("4")) return 16;
+  if (grid.startsWith("5")) return 25;
+  return 0;
+}
+
+/** readings in grid order (first N), ignoring blanks */
+function rhReadings(g: CalcGetter, n: number): number[] {
+  const all = Array.from({ length: 25 }, (_, i) => g.num(`r${i + 1}`)).filter((x) => x > 0);
+  return n > 0 ? all.slice(0, n) : all;
+}
+
 const concRH: TestDefinition = {
   code: "CONC-RH",
   name: "Rebound Hammer (NDT)",
   category: "Concrete",
   isCode: "IS 13311 (Part 2)",
-  description: "12 readings; outliers beyond ±20% of mean discarded. Strength from generic correlation curve — INDICATIVE ONLY, not for acceptance.",
+  description: "Grid test: 3×3, 4×4 or 5×5 readings on the test area. Readings beyond ±20% of the mean are discarded (IS 13311-2 guidance). Strength from the generic correlation curve — INDICATIVE ONLY, not for acceptance; calibrate against cubes for the project mix.",
   indicative: true,
-  fields: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => n(`r${i}`, `Reading ${i}`, "")),
+  fields: [
+    sel("grid", "Test grid", [...RH_GRIDS], RH_GRIDS[0]),
+    ...Array.from({ length: 25 }, (_, i) => n(`r${i + 1}`, `Reading ${i + 1}`, "", false)),
+  ],
   calcs: [
-    { key: "r_mean", label: "Mean rebound number", unit: "", decimals: 1, formula: g => { const rs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => g.num(`r${k}`)).filter(x => x > 0); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; } },
-    { key: "r_corr", label: "Corrected mean (outliers removed)", unit: "", decimals: 1, formula: g => { const m = g.num("r_mean"); if (!(m > 0)) return null; const rs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => g.num(`r${k}`)).filter(x => x >= 0.8 * m && x <= 1.2 * m); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; } },
+    { key: "n_used", label: "Readings used", unit: "", decimals: 0, formula: g => rhReadings(g, reboundGridCount(g.str("grid"))).length || null },
+    { key: "r_mean", label: "Mean rebound number", unit: "", decimals: 1, formula: g => { const rs = rhReadings(g, reboundGridCount(g.str("grid"))); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; } },
+    { key: "r_min", label: "Minimum rebound number", unit: "", decimals: 0, formula: g => { const rs = rhReadings(g, reboundGridCount(g.str("grid"))); return rs.length ? Math.min(...rs) : null; } },
+    { key: "r_max", label: "Maximum rebound number", unit: "", decimals: 0, formula: g => { const rs = rhReadings(g, reboundGridCount(g.str("grid"))); return rs.length ? Math.max(...rs) : null; } },
+    { key: "n_discarded", label: "Outliers discarded (±20% of mean)", unit: "", decimals: 0, formula: g => { const m = g.num("r_mean"); if (!(m > 0)) return null; const rs = rhReadings(g, reboundGridCount(g.str("grid"))); return rs.filter((x) => x < 0.8 * m || x > 1.2 * m).length; } },
+    { key: "r_corr", label: "Corrected mean (outliers removed)", unit: "", decimals: 1, formula: g => { const m = g.num("r_mean"); if (!(m > 0)) return null; const rs = rhReadings(g, reboundGridCount(g.str("grid"))).filter((x) => x >= 0.8 * m && x <= 1.2 * m); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; } },
     { key: "est_mpa", label: "Estimated strength (indicative)", unit: "N/mm²", decimals: 1, formula: g => reboundToMpa(g.num("r_corr")) },
+    { key: "est_min", label: "Indicative strength — lowest reading", unit: "N/mm²", decimals: 1, formula: g => reboundToMpa(g.num("r_min")) },
+    { key: "est_max", label: "Indicative strength — highest reading", unit: "N/mm²", decimals: 1, formula: g => reboundToMpa(g.num("r_max")) },
   ],
   limits: [],
 };
@@ -1539,6 +1597,35 @@ export interface ComputeResult {
   status: "Pass" | "Fail" | "Pending" | "Indicative";
 }
 
+/** Resolve the gradation preset chosen in the inputs (by label or id). */
+export function resolveGradationPreset(
+  def: TestDefinition,
+  inputs: Record<string, string>
+): GradationPreset | null {
+  if (!def.gradationPresets) return null;
+  const raw = inputs["preset"] ?? "";
+  return (
+    def.gradationPresets.find((p) => p.label === raw || p.id === raw) ??
+    def.gradationPresets[0]
+  );
+}
+
+/** Fields to show for these inputs (preset-filtered for sieve tests). */
+export function visibleFields(def: TestDefinition, inputs: Record<string, string>): TestField[] {
+  const preset = resolveGradationPreset(def, inputs);
+  if (!preset) return def.fields;
+  const keys = new Set(preset.sieves.map((x) => x.key));
+  return def.fields.filter((f) => !f.sieveKey || keys.has(f.sieveKey));
+}
+
+/** Calcs to show for these inputs (preset-filtered for sieve tests). */
+export function visibleCalcs(def: TestDefinition, inputs: Record<string, string>): TestCalc[] {
+  const preset = resolveGradationPreset(def, inputs);
+  if (!preset) return def.calcs;
+  const keys = new Set(preset.sieves.map((x) => x.key));
+  return def.calcs.filter((c) => !c.sieveKey || keys.has(c.sieveKey));
+}
+
 /** Evaluate all calcs + limits for a test given raw string inputs. */
 export function computeTest(def: TestDefinition, inputs: Record<string, string>): ComputeResult {
   const num = (key: string): number => {
@@ -1568,13 +1655,19 @@ export function computeTest(def: TestDefinition, inputs: Record<string, string>)
     }
   }
 
-  // required-field completeness
+  // required-field completeness (preset-aware: only the sieves in the
+  // chosen gradation preset count as required for sieve tests)
+  const preset = resolveGradationPreset(def, inputs);
+  const presetSieveKeys = preset ? new Set(preset.sieves.map((x) => x.key)) : null;
   for (const f of def.fields) {
-    if (f.required) {
-      const raw = inputs[f.key];
-      if (raw === undefined || raw === null || String(raw).trim() === "") missing = true;
-      else if (f.type === "number" && !isFinite(parseFloat(String(raw)))) missing = true;
+    if (f.sieveKey) {
+      if (!presetSieveKeys || !presetSieveKeys.has(f.sieveKey)) continue; // not in this preset
+    } else if (!f.required) {
+      continue;
     }
+    const raw = inputs[f.key];
+    if (raw === undefined || raw === null || String(raw).trim() === "") missing = true;
+    else if (f.type === "number" && !isFinite(parseFloat(String(raw)))) missing = true;
   }
 
   const formatted: Record<string, string> = {};
@@ -1598,6 +1691,39 @@ export function computeTest(def: TestDefinition, inputs: Record<string, string>)
     if (!pass) anyFail = false || true;
     if (!pass) anyFail = true;
     limits.push({ label: lim.label, value: val, pass, note: lim.note });
+  }
+
+  // Gradation envelope: per-sieve pass/fail against the chosen preset.
+  // Generic preset keeps the legacy fines check.
+  if (preset) {
+    if (preset.id === "generic") {
+      const v = values["p_075"];
+      const val = v === null || v === undefined || !isFinite(v) ? null : v;
+      const pass = val !== null && val <= 2;
+      if (!pass) anyFail = true;
+      limits.push({ label: "Fines passing 75µ", value: val, pass, note: "Coarse agg. for concrete/BC: fines ≤ 2%" });
+    } else {
+      for (const sv of preset.sieves) {
+        const v = values[`p_${sv.key}`];
+        const val = v === null || v === undefined || !isFinite(v) ? null : v;
+        let pass = true;
+        if (val === null) pass = false;
+        else {
+          if (sv.min !== undefined && val < sv.min) pass = false;
+          if (sv.max !== undefined && val > sv.max) pass = false;
+        }
+        if (!pass) anyFail = true;
+        const range = sv.min !== undefined && sv.max !== undefined
+          ? `${sv.min}–${sv.max}%`
+          : sv.max !== undefined ? `≤ ${sv.max}%` : `≥ ${sv.min}%`;
+        limits.push({
+          label: `Passing ${sieveLabel(sv.key)}: ${range} (${preset.source})`,
+          value: val,
+          pass,
+          note: "Envelope per published MoRTH/IS table — verify against project spec before acceptance",
+        });
+      }
+    }
   }
 
   const status = missing

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FlaskConical, ClipboardList, FolderKanban, WifiOff, Calculator, Package, Users, LogOut, ChevronDown } from "lucide-react";
+import { LayoutDashboard, FlaskConical, ClipboardList, FolderKanban, WifiOff, Calculator, Package, Users, LogOut, ChevronDown, ClipboardCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { pendingCount } from "../lib/offlineDb";
 import { useAuth } from "../lib/auth";
@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth";
 const TABS = [
   { path: "/", label: "Home", icon: LayoutDashboard },
   { path: "/tests", label: "Tests", icon: FlaskConical },
+  { path: "/inspection", label: "Inspect", icon: ClipboardCheck },
   { path: "/planner", label: "Planner", icon: Calculator },
   { path: "/calculator", label: "Calc", icon: Package },
   { path: "/register", label: "Register", icon: ClipboardList },
@@ -122,7 +123,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Bottom nav */}
       <nav className="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] z-10">
-        <div className={`grid ${tabs.length === 7 ? "grid-cols-7" : "grid-cols-6"}`}>
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map(({ path, label, icon: Icon }) => {
             const active = loc === path || (path !== "/" && loc.startsWith(path));
             return (

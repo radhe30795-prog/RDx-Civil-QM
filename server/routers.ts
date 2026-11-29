@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { router, publicProcedure, protectedProcedure, adminProcedure } from "./trpc";
 import { getDb } from "./db";
-import { projects, testMasters, testEntries, consumptionStatements, users, sessions } from "../drizzle/schema";
+import { projects, testMasters, testEntries, consumptionStatements, users, sessions, roadSegments, crustProvisions, inspectionChecks } from "../drizzle/schema";
+import { CRUST_LAYERS } from "../shared/inspection";
 import { TEST_DEFINITIONS, computeTest, getTestDef, CATEGORIES } from "../shared/testDefinitions";
 import type { SafeUser } from "../drizzle/schema";
 
@@ -22,6 +23,17 @@ const projectInput = z.object({
   location: z.string().optional(),
   remarks: z.string().optional(),
 });
+
+/** Load a road segment, verifying it belongs to a project owned by this user. */
+async function getOwnedSegment(db: any, segmentId: number, userId: number) {
+  const rows = await db.select({ segment: roadSegments, project: projects })
+    .from(roadSegments)
+    .leftJoin(projects, eq(roadSegments.projectId, projects.id))
+    .where(eq(roadSegments.id, segmentId)).limit(1);
+  const row = rows[0] as any;
+  if (!row?.segment || row.project?.userId !== userId) throw new Error("Segment not found");
+  return row.segment;
+}
 
 export const appRouter = router({
   // ---------------- Auth ----------------
@@ -346,6 +358,166 @@ export const appRouter = router({
       await db.delete(testEntries).where(and(eq(testEntries.id, input.id), eq(testEntries.userId, ctx.user.id)));
       return { ok: true };
     }),
+  }),
+
+  // ---------------- Inspection workflow (DigiQM pattern, original RDx) ----------------
+  // Project → Road Segment → Crust provision vs progress → layer-wise photo checklist
+  inspection: router({
+    listSegments: protectedProcedure
+      .input(z.object({ projectId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) return [];
+        const owned = await db.select({ id: projects.id }).from(projects)
+          .where(and(eq(projects.id, input.projectId), eq(projects.userId, ctx.user.id))).limit(1);
+        if (!owned.length) return [];
+        return db.select().from(roadSegments)
+          .where(eq(roadSegments.projectId, input.projectId))
+          .orderBy(desc(roadSegments.id));
+      }),
+    createSegment: protectedProcedure
+      .input(z.object({
+        projectId: z.number(),
+        name: z.string().min(1).max(200),
+        roadName: z.string().max(200).optional(),
+        chainageFrom: z.string().max(60).optional(),
+        chainageTo: z.string().max(60).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const owned = await db.select({ id: projects.id }).from(projects)
+          .where(and(eq(projects.id, input.projectId), eq(projects.userId, ctx.user.id))).limit(1);
+        if (!owned.length) throw new Error("Project not found");
+        const [res] = await db.insert(roadSegments).values({ ...input, userId: ctx.user.id } as any);
+        return { id: Number((res as any).insertId) };
+      }),
+    deleteSegment: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const seg = await getOwnedSegment(db, input.id, ctx.user.id);
+        await db.delete(inspectionChecks).where(eq(inspectionChecks.segmentId, seg.id));
+        await db.delete(crustProvisions).where(eq(crustProvisions.segmentId, seg.id));
+        await db.delete(roadSegments).where(eq(roadSegments.id, seg.id));
+        return { ok: true };
+      }),
+    getSegment: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const seg = await getOwnedSegment(db, input.id, ctx.user.id);
+        const provisions = await db.select().from(crustProvisions)
+          .where(eq(crustProvisions.segmentId, seg.id));
+        const checks = await db.select().from(inspectionChecks)
+          .where(eq(inspectionChecks.segmentId, seg.id))
+          .orderBy(desc(inspectionChecks.checkDate), desc(inspectionChecks.id));
+        return { segment: seg, provisions, checks };
+      }),
+    setProvisions: protectedProcedure
+      .input(z.object({
+        segmentId: z.number(),
+        provisions: z.array(z.object({
+          layer: z.enum(CRUST_LAYERS as unknown as [string, ...string[]]),
+          designThicknessMm: z.number().int().positive().max(2000).optional(),
+          designWidthM: z.number().positive().max(50).optional(),
+          remarks: z.string().max(500).optional(),
+        })).max(20),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const seg = await getOwnedSegment(db, input.segmentId, ctx.user.id);
+        await db.delete(crustProvisions).where(eq(crustProvisions.segmentId, seg.id));
+        for (const p of input.provisions) {
+          await db.insert(crustProvisions).values({ segmentId: seg.id, ...p } as any);
+        }
+        return { ok: true, count: input.provisions.length };
+      }),
+    addCheck: protectedProcedure
+      .input(z.object({
+        segmentId: z.number(),
+        layer: z.enum(CRUST_LAYERS as unknown as [string, ...string[]]),
+        checkDate: z.string().min(1),
+        item: z.string().min(1).max(120),
+        result: z.enum(["Pass", "Fail", "N/A"]),
+        measuredValue: z.string().max(60).optional(),
+        unit: z.string().max(20).optional(),
+        remarks: z.string().max(1000).optional(),
+        photos: z.array(z.string().max(700_000)).max(3).optional(),
+        checkedBy: z.string().max(120).optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const seg = await getOwnedSegment(db, input.segmentId, ctx.user.id);
+        const photos = (input.photos || []).filter((p) => p.startsWith("data:image/"));
+        const [res] = await db.insert(inspectionChecks).values({
+          segmentId: seg.id,
+          layer: input.layer,
+          checkDate: input.checkDate,
+          item: input.item,
+          result: input.result,
+          measuredValue: input.measuredValue || null,
+          unit: input.unit || null,
+          remarks: input.remarks || null,
+          photos,
+          checkedBy: input.checkedBy || null,
+        } as any);
+        return { id: Number((res as any).insertId) };
+      }),
+    deleteCheck: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const rows = await db.select({ check: inspectionChecks, segment: roadSegments })
+          .from(inspectionChecks)
+          .leftJoin(roadSegments, eq(inspectionChecks.segmentId, roadSegments.id))
+          .where(eq(inspectionChecks.id, input.id)).limit(1);
+        const row = rows[0] as any;
+        if (!row?.check) throw new Error("Check not found");
+        const proj = await db.select({ id: projects.id }).from(projects)
+          .where(and(eq(projects.id, row.segment?.projectId), eq(projects.userId, ctx.user.id))).limit(1);
+        if (!proj.length) throw new Error("Not found");
+        await db.delete(inspectionChecks).where(eq(inspectionChecks.id, input.id));
+        return { ok: true };
+      }),
+    // Photo sheet data for SQM/NQM printing: all checks for a project,
+    // optionally filtered by segment/layer. Only checks with photos are
+    // returned when photosOnly is set.
+    photoSheet: protectedProcedure
+      .input(z.object({
+        projectId: z.number(),
+        segmentId: z.number().optional(),
+        layer: z.string().optional(),
+        photosOnly: z.boolean().default(false),
+      }))
+      .query(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) return { project: null, segments: [] as any[] };
+        const owned = await db.select().from(projects)
+          .where(and(eq(projects.id, input.projectId), eq(projects.userId, ctx.user.id))).limit(1);
+        if (!owned.length) throw new Error("Project not found");
+        const segs = await db.select().from(roadSegments)
+          .where(eq(roadSegments.projectId, input.projectId));
+        const segIds = segs.map((s: any) => s.id).filter((id: number) => !input.segmentId || id === input.segmentId);
+        if (!segIds.length) return { project: owned[0], segments: [] as any[] };
+        let checks: any[] = [];
+        for (const sid of segIds) {
+          const rows = await db.select().from(inspectionChecks)
+            .where(eq(inspectionChecks.segmentId, sid));
+          checks.push(...rows.map((c: any) => ({ ...c, segmentId: sid })));
+        }
+        if (input.layer) checks = checks.filter((c: any) => c.layer === input.layer);
+        if (input.photosOnly) checks = checks.filter((c: any) => (c.photos || []).length > 0);
+        const bySeg = segs
+          .filter((s: any) => segIds.includes(s.id))
+          .map((s: any) => ({ segment: s, checks: checks.filter((c: any) => c.segmentId === s.id) }));
+        return { project: owned[0], segments: bySeg };
+      }),
   }),
 
   // ---------------- Dashboard (per-user isolated) ----------------

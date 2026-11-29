@@ -139,6 +139,8 @@ export default function LoginPage() {
 
         <p className="text-center text-[11px] text-slate-400 mt-6">
           Your data is private — each user sees only their own projects and records.
+          <br />
+          <a href="/privacy" className="underline underline-offset-2">Privacy Policy</a>
         </p>
       </div>
     </div>
