@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, UserPlus, ShieldCheck, Shield, Ban, CheckCircle, KeyRound } from "lucide-react";
+import { Users, UserPlus, ShieldCheck, Shield, Ban, CheckCircle, KeyRound, Crown } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { useAuth } from "../lib/auth";
 
@@ -26,6 +26,10 @@ export default function UsersPage() {
       setUsername(""); setPassword(""); setName(""); setRole("user"); setError("");
     },
     onError: (e) => setError(e.message),
+  });
+  const setPlan = trpc.auth.setPlan.useMutation({
+    onSuccess: () => utils.auth.listUsers.invalidate(),
+    onError: (e) => alert(e.message),
   });
   const toggleActive = trpc.auth.toggleActive.useMutation({
     onSuccess: () => utils.auth.listUsers.invalidate(),
@@ -113,12 +117,20 @@ export default function UsersPage() {
                   <div className="font-bold text-slate-800 flex items-center gap-1.5">
                     {u.name}
                     {u.role === "admin" && <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full font-bold">ADMIN</span>}
+                    {u.plan === "pro" && u.role !== "admin" && <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">PRO</span>}
                     {!u.isActive && <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-bold">INACTIVE</span>}
                   </div>
                   <div className="text-[13px] text-slate-500">@{u.username}</div>
                 </div>
                 {u.id !== me?.id && (
                   <div className="flex gap-1.5 shrink-0">
+                    <button
+                      title={u.plan === "pro" ? "Remove Pro (make Free)" : "Give Pro free"}
+                      onClick={() => setPlan.mutate({ userId: u.id, plan: u.plan === "pro" ? "free" : "pro" })}
+                      className={`p-2 rounded-lg ${u.plan === "pro" ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"}`}
+                    >
+                      <Crown size={15} />
+                    </button>
                     <button
                       title="Reset password"
                       onClick={() => { setResetFor(u.id); setNewPass(""); setError(""); }}
