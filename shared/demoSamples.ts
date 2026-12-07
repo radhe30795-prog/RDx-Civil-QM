@@ -87,7 +87,7 @@ export function demoSieveInputsForPreset(
     const span = (sv.max ?? 100) - (sv.min ?? 0);
     const passing = Math.min(
       prevPassing,
-      Math.max(sv.min ?? 0, Math.min(sv.max ?? 100, mid + (((index + i) % 3) - 1) * span * 0.15))
+      Math.max(sv.min ?? 0, Math.min(sv.max ?? 100, mid + ((((index * 7 + i * 3) % 9) - 4) / 4) * span * 0.32))
     );
     const retained = Math.max(0, ((prevPassing - passing) / 100) * total);
     out[`r_${sv.key}`] = String(Math.round(retained));

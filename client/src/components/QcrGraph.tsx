@@ -71,7 +71,13 @@ export function QcrGraph(p: GraphProps) {
         ))}
         <line x1={L} x2={L} y1={T} y2={H - B} stroke="#334155" strokeWidth="1.5" />
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#334155" strokeWidth="1.5" />
-        {p.upper && <path d={line(p.upper)} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />}
+        {p.upper && p.lower && (
+          <path
+            d={`${line(p.upper)} ${[...p.lower].reverse().map((q) => `L${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(" ")} Z`}
+            fill="#1e3a5f" fillOpacity="0.07" stroke="none"
+          />
+        )}
+        {p.upper && <path d={line(p.upper)} fill="none" stroke="#64748b" strokeWidth="1.5" strokeDasharray="5 4" />}
         {p.lower && <path d={line(p.lower)} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />}
         {p.markerX !== undefined && (
           <line x1={sx(p.markerX)} x2={sx(p.markerX)} y1={T} y2={H - B} stroke="#b45309" strokeWidth="1.2" strokeDasharray="4 3" />

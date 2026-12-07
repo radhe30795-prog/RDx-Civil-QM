@@ -393,19 +393,20 @@ function SieveBody({ inputs, result, presetLabel }: QcrSheetProps) {
         ))}
       </QcrTable>
       <p className="text-[11px] text-slate-500 mt-1">Prescribed limits: {preset.source}</p>
-      {pts.length > 1 && (
-        <QcrGraph
-          title="Gradation Curve (dashed = prescribed limits)"
-          xLabel="Sieve Size (mm, log scale)"
-          yLabel="% Passing"
-          points={pts}
-          upper={upper}
-          lower={lower}
-          logX
-          yMin={0}
-          yMax={100}
-        />
-      )}
+      <QcrGraph
+        title={pts.length > 1
+          ? "Gradation Curve (shaded band = prescribed limits)"
+          : "Gradation Curve — plot % passing on log scale (shaded band = prescribed limits)"}
+        xLabel="Sieve Size (mm, log scale)"
+        yLabel="% Passing"
+        points={pts}
+        upper={upper}
+        lower={lower}
+        logX
+        xTicks={preset.sieves.map((sv) => sizeMm(sv.key))}
+        yMin={0}
+        yMax={100}
+      />
     </>
   );
 }
