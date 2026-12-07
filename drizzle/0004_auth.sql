@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 	CONSTRAINT `users_id` PRIMARY KEY(`id`),
 	CONSTRAINT `users_username_unique` UNIQUE(`username`)
 );
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS `sessions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`userId` int NOT NULL,
@@ -19,9 +20,15 @@ CREATE TABLE IF NOT EXISTS `sessions` (
 	CONSTRAINT `sessions_id` PRIMARY KEY(`id`),
 	CONSTRAINT `sessions_token_unique` UNIQUE(`token`)
 );
+--> statement-breakpoint
 ALTER TABLE `projects` ADD `userId` int;
+--> statement-breakpoint
 ALTER TABLE `test_entries` ADD `userId` int;
+--> statement-breakpoint
 ALTER TABLE `consumption_statements` ADD `userId` int;
+--> statement-breakpoint
 CREATE INDEX `projects_userId_idx` ON `projects` (`userId`);
+--> statement-breakpoint
 CREATE INDEX `test_entries_userId_idx` ON `test_entries` (`userId`);
+--> statement-breakpoint
 CREATE INDEX `consumption_statements_userId_idx` ON `consumption_statements` (`userId`);
