@@ -157,12 +157,12 @@ const sel = (key: string, label: string, options: string[], def?: string): TestF
 
 const soilGSA: TestDefinition = {
   code: "SOIL-GSA",
-  qcrForms: ["EW-1", "SB-1"],
+  qcrForms: ["EW-1"],
   name: "Grain Size Analysis",
   category: "Soil",
   isCode: "IS 2720 (Part 4)",
   description: "Sieve analysis of soil — % passing each sieve, fines content.",
-  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }, { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-1: 2 tests per 500 cum" }],
+  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }],
   fields: [
     n("wt_total", "Total dry weight of sample", "g"),
     n("r_475", "Retained on 4.75 mm", "g"),
@@ -418,6 +418,7 @@ const aggSieve: TestDefinition = {
   isCode: "IS 2386 (Part 1)",
   description: "Gradation of coarse/fine aggregate. Pick the specification section — PMGSY (MoRD Rural Roads) or MoRTH — then the material preset (GSB / gravel / soil-aggregate / WBM / WMM / BM / MSS / BC / DBM / SDBC / screening / seal coat). Sieve sizes and the passing envelope auto-fill, with per-sieve pass/fail. Envelopes per the published specification tables — verify against the project specification before acceptance.",
   frequency: [
+    { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-1: 2 tests per 500 cum" },
     { qty: 500, unit: "cum", workItem: "WMM" },
     { qty: 1000, unit: "sqm", workItem: "MSS", note: "QCR — edit as per project QAP" },
     { qty: 1000, unit: "sqm", workItem: "PMC", note: "QCR BL-8 — edit as per project QAP" },
@@ -533,6 +534,7 @@ const aggFlakiness: TestDefinition = {
   isCode: "IS 2386 (Part 1)",
   description: "Shape test — flaky particles.",
   frequency: [
+    { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-1: 2 tests per 500 cum" },
     { qty: 500, unit: "cum", workItem: "WMM" },
   ],
   fields: [
