@@ -6,6 +6,7 @@ import {
   visibleFields,
   visibleCalcs,
 } from "../../../shared/testDefinitions";
+import { presetsForSection } from "../../../shared/gradationPresets";
 
 interface Props {
   def: TestDefinition;
@@ -21,6 +22,12 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
     const base: Record<string, string> = {};
     for (const f of def.fields) {
       base[f.key] = initialInputs?.[f.key] ?? f.defaultValue ?? "";
+    }
+    // Sieve analysis: keep the specification section in sync with the
+    // chosen preset (older entries have a preset but no section saved).
+    if (def.gradationPresets && base["preset"]) {
+      const p = def.gradationPresets.find((x) => x.label === base["preset"]);
+      if (p && p.section !== "Both") base["spec_section"] = p.section;
     }
     return base;
   });
@@ -73,7 +80,36 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
             })()} — verify against the project specification before acceptance.
           </p>
         )}
-        {fields.map((f) => (
+        {fields.map((f) => {
+          // Sieve analysis: specification section toggle (PMGSY | MoRTH).
+          if (f.key === "spec_section" && def.gradationPresets) {
+            const section = inputs["spec_section"] === "MoRTH" ? "MoRTH" : "PMGSY";
+            return (
+              <div key={f.key}>
+                <label className="qm-label">Specification</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["PMGSY", "MoRTH"] as const).map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      className={`qm-btn ${section === sec ? "qm-btn-primary" : "bg-slate-100 text-slate-700"}`}
+                      onClick={() => {
+                        const first = presetsForSection(sec).find((p) => p.section === sec);
+                        setInputs((p) => ({
+                          ...p,
+                          spec_section: sec,
+                          preset: first ? first.label : p["preset"],
+                        }));
+                      }}
+                    >
+                      {sec}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          }
+          return (
           <div key={f.key}>
             <label className="qm-label">
               {f.label}
@@ -86,7 +122,10 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
                 value={inputs[f.key] ?? ""}
                 onChange={(e) => set(f.key, e.target.value)}
               >
-                {(f.options || []).map((o) => (
+                {(f.key === "preset" && def.gradationPresets
+                  ? presetsForSection(inputs["spec_section"] === "MoRTH" ? "MoRTH" : "PMGSY").map((p) => p.label)
+                  : f.options || []
+                ).map((o) => (
                   <option key={o} value={o}>{o}</option>
                 ))}
               </select>
@@ -102,7 +141,8 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
               />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Calculated results */}
@@ -124,7 +164,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
       {/* Limits */}
       {result.limits.length > 0 && (
         <div className="qm-card space-y-2">
-          <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">MoRTH / IS checks</h3>
+          <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Specification checks</h3>
           <div className="space-y-2">
             {result.limits.map((l, i) => (
               <div

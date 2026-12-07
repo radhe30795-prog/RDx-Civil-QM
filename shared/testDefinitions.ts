@@ -413,13 +413,14 @@ const aggSieve: TestDefinition = {
   name: "Sieve Analysis",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
-  description: "Gradation of coarse/fine aggregate. Pick a preset (GSB / WMM / WBM / BC / DBM / BM / SDBC / fine aggregate / OGPC / screening / seal coat) — sieve sizes and the MoRTH/IS passing envelope auto-fill, with per-sieve pass/fail. Envelopes per the published MoRTH/IS tables — verify against the project specification before acceptance.",
+  description: "Gradation of coarse/fine aggregate. Pick the specification section — PMGSY (MoRD Rural Roads) or MoRTH — then the material preset (GSB / gravel / soil-aggregate / WBM / WMM / BM / MSS / BC / DBM / SDBC / screening / seal coat). Sieve sizes and the passing envelope auto-fill, with per-sieve pass/fail. Envelopes per the published specification tables — verify against the project specification before acceptance.",
   frequency: [
     { qty: 500, unit: "cum", workItem: "WMM" },
   ],
   gradationPresets: GRADATION_PRESETS,
   fields: [
-    sel("preset", "Gradation preset", GRADATION_PRESETS.map((p) => p.label), GRADATION_PRESETS[0].label),
+    sel("spec_section", "Specification", ["PMGSY", "MoRTH"], "PMGSY"),
+    sel("preset", "Gradation preset", GRADATION_PRESETS.map((p) => p.label), "GSB Grading II — PMGSY Table 400.1-A"),
     n("wt_total", "Total dry weight", "g"),
     // Retained weight on each sieve in the union catalog. Only the sieves in
     // the chosen preset are shown (TestForm filters by sieveKey) and only
