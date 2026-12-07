@@ -1,5 +1,5 @@
 -- Consumption statements (RA bill format) — replaces material calculation history
-CREATE TABLE `consumption_statements` (
+CREATE TABLE IF NOT EXISTS `consumption_statements` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`date` varchar(20) NOT NULL,
 	`raBillNo` varchar(60) NOT NULL,

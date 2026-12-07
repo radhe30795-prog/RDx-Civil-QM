@@ -29,10 +29,31 @@ export async function runMigrations(): Promise<boolean> {
   });
   try {
     const db = drizzle(pool);
+    // Diagnostics: which database is this connection actually pointing at?
+    // (Settles "wrong DATABASE_URL vs table already exists" without any
+    // dashboard access — the name shows up in the Render logs on next boot.)
+    try {
+      const [rows]: any = await pool.query("SELECT DATABASE() AS db");
+      console.log("[migrate] database:", rows?.[0]?.db ?? "(none)");
+    } catch (e: any) {
+      console.log("[migrate] could not read database name:", e?.message);
+    }
     // drizzle/ is copied next to dist/ in the runtime image
     const migrationsFolder = path.resolve(__dirname, "..", "drizzle");
     console.log("[migrate] running from", migrationsFolder);
-    await migrate(db, { migrationsFolder });
+    try {
+      await migrate(db, { migrationsFolder });
+    } catch (e: any) {
+      // Log the root cause plainly — the raw DrizzleQueryError dump buries
+      // it (e.g. "Table 'projects' already exists").
+      console.error(
+        "[migrate] failed:",
+        e?.message ?? e,
+        "| cause:",
+        e?.cause?.message ?? e?.cause ?? "(none)"
+      );
+      throw e;
+    }
     console.log("[migrate] done");
     return true;
   } finally {

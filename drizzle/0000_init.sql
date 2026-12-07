@@ -1,4 +1,4 @@
-CREATE TABLE `projects` (
+CREATE TABLE IF NOT EXISTS `projects` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(200) NOT NULL,
 	`packageNo` varchar(80),
@@ -10,7 +10,7 @@ CREATE TABLE `projects` (
 	CONSTRAINT `projects_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `test_entries` (
+CREATE TABLE IF NOT EXISTS `test_entries` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`projectId` int NOT NULL,
 	`testMasterId` int NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE `test_entries` (
 	CONSTRAINT `test_entries_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `test_masters` (
+CREATE TABLE IF NOT EXISTS `test_masters` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`code` varchar(40) NOT NULL,
 	`name` varchar(200) NOT NULL,

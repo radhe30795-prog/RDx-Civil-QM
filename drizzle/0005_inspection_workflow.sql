@@ -1,6 +1,6 @@
 -- Inspection workflow (DigiQM pattern, original RDx): road segments,
 -- crust provision vs progress, layer-wise photo checklist.
-CREATE TABLE `road_segments` (
+CREATE TABLE IF NOT EXISTS `road_segments` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`userId` int,
 	`projectId` int NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE `road_segments` (
 	CONSTRAINT `road_segments_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `crust_provisions` (
+CREATE TABLE IF NOT EXISTS `crust_provisions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`segmentId` int NOT NULL,
 	`layer` varchar(40) NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE `crust_provisions` (
 	CONSTRAINT `crust_provisions_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `inspection_checks` (
+CREATE TABLE IF NOT EXISTS `inspection_checks` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`segmentId` int NOT NULL,
 	`layer` varchar(40) NOT NULL,

@@ -1,5 +1,5 @@
 -- Multi-user auth: users + sessions tables, userId on user-owned data
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`username` varchar(80) NOT NULL,
 	`passwordHash` varchar(200) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE `users` (
 	CONSTRAINT `users_id` PRIMARY KEY(`id`),
 	CONSTRAINT `users_username_unique` UNIQUE(`username`)
 );
-CREATE TABLE `sessions` (
+CREATE TABLE IF NOT EXISTS `sessions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`userId` int NOT NULL,
 	`token` varchar(128) NOT NULL,
