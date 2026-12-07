@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronRight, FlaskConical } from "lucide-react";
 import { trpc } from "../lib/trpc";
-import { CATEGORIES, getTestsByCategory, type TestCategory } from "../../../shared/testDefinitions";
+import { CATEGORIES, getTestsByCategory, getTestDef, type TestCategory } from "../../../shared/testDefinitions";
 import { useSpecMode } from "../lib/specMode";
 
 const CAT_ICONS: Record<string, string> = {
@@ -68,7 +68,14 @@ export default function TestsPage() {
           <Link key={t.code} href={`/entry/${t.code}`}>
             <div className="qm-card flex items-center justify-between cursor-pointer active:bg-slate-50">
               <div>
-                <div className="font-semibold text-sm">{t.name}</div>
+                <div className="font-semibold text-sm">
+                  {t.name}
+                  {specMode === "PMGSY" && getTestDef(t.code)?.qcrForms && (
+                    <span className="ml-2 text-[10px] font-bold bg-[#1e3a5f] text-white px-1.5 py-0.5 rounded-full align-middle">
+                      QCR {getTestDef(t.code)!.qcrForms!.join(" / ")}
+                    </span>
+                  )}
+                </div>
                 <div className="text-xs text-slate-500">
                   {t.category} • {t.isCode}
                 </div>

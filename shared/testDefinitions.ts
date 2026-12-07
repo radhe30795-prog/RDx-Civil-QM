@@ -109,6 +109,8 @@ export interface TestDefinition {
   frequency?: TestFrequency[];
   /** gradation presets (only for the sieve-analysis test) — see shared/gradationPresets.ts */
   gradationPresets?: GradationPreset[];
+  /** PMGSY QCR form number(s), e.g. ["EW-1", "SB-1"] — shown in PMGSY section */
+  qcrForms?: string[];
   fields: TestField[];
   calcs: TestCalc[];
   limits: TestLimit[];
@@ -147,14 +149,12 @@ const sel = (key: string, label: string, options: string[], def?: string): TestF
 
 const soilGSA: TestDefinition = {
   code: "SOIL-GSA",
+  qcrForms: ["EW-1", "SB-1"],
   name: "Grain Size Analysis",
   category: "Soil",
   isCode: "IS 2720 (Part 4)",
   description: "Sieve analysis of soil — % passing each sieve, fines content.",
-  frequency: [
-    { qty: 3000, unit: "cum", workItem: "Earthwork" },
-    { qty: 1000, unit: "cum", workItem: "GSB" },
-  ],
+  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }, { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-1: 2 tests per 500 cum" }],
   fields: [
     n("wt_total", "Total dry weight of sample", "g"),
     n("r_475", "Retained on 4.75 mm", "g"),
@@ -179,14 +179,12 @@ const soilGSA: TestDefinition = {
 
 const soilLL: TestDefinition = {
   code: "SOIL-LL",
+  qcrForms: ["EW-2", "SB-2"],
   name: "Liquid Limit (Casagrande)",
   category: "Soil",
   isCode: "IS 2720 (Part 5)",
   description: "One-point method: LL = w × (N/25)^0.121",
-  frequency: [
-    { qty: 3000, unit: "cum", workItem: "Earthwork" },
-    { qty: 1000, unit: "cum", workItem: "GSB" },
-  ],
+  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }, { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-2: 2 tests per 500 cum" }],
   fields: [
     n("blows", "Number of blows (N)", "nos"),
     n("c_wet", "Container + wet soil", "g"),
@@ -204,14 +202,12 @@ const soilLL: TestDefinition = {
 
 const soilPLPI: TestDefinition = {
   code: "SOIL-PLPI",
+  qcrForms: ["EW-2", "SB-2"],
   name: "Plastic Limit & Plasticity Index",
   category: "Soil",
   isCode: "IS 2720 (Part 5)",
   description: "PL from thread-rolling test; PI = LL − PL.",
-  frequency: [
-    { qty: 3000, unit: "cum", workItem: "Earthwork" },
-    { qty: 1000, unit: "cum", workItem: "GSB" },
-  ],
+  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }, { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-2: 2 tests per 500 cum" }],
   fields: [
     n("ll_in", "Liquid Limit (from LL test)", "%"),
     n("p_wet", "Container + wet soil", "g"),
@@ -282,15 +278,12 @@ const proctorCalcs = (): TestCalc[] => {
 
 const soilStdProctor: TestDefinition = {
   code: "SOIL-SP",
+  qcrForms: ["EW-4", "SB-4"],
   name: "Standard Proctor (MDD/OMC)",
   category: "Soil",
   isCode: "IS 2720 (Part 7)",
   description: "Light compaction — 5-point moisture-density curve.",
-  frequency: [
-    { qty: 3000, unit: "cum", workItem: "Earthwork" },
-    { qty: 1000, unit: "cum", workItem: "GSB" },
-    { qty: 1000, unit: "cum", workItem: "WMM" },
-  ],
+  frequency: [{ qty: 4000, unit: "cum", workItem: "Earthwork" }, { qty: 1000, unit: "cum", workItem: "GSB" }, { qty: 1000, unit: "cum", workItem: "WMM" }],
   fields: proctorFields("sp"),
   calcs: proctorCalcs(),
   limits: [],
@@ -309,6 +302,7 @@ const soilModProctor: TestDefinition = {
 
 const soilSandRepl: TestDefinition = {
   code: "SOIL-SR",
+  qcrForms: ["EW-8", "SB-4"],
   name: "Field Density — Sand Replacement",
   category: "Soil",
   isCode: "IS 2720 (Part 28)",
@@ -341,6 +335,7 @@ const soilSandRepl: TestDefinition = {
 
 const soilCoreCutter: TestDefinition = {
   code: "SOIL-CC",
+  qcrForms: ["EW-8"],
   name: "Field Density — Core Cutter",
   category: "Soil",
   isCode: "IS 2720 (Part 29)",
@@ -364,14 +359,12 @@ const soilCoreCutter: TestDefinition = {
 
 const soilCBR: TestDefinition = {
   code: "SOIL-CBR",
+  qcrForms: ["EW-5", "SB-8"],
   name: "Laboratory CBR",
   category: "Soil",
   isCode: "IS 2720 (Part 16)",
   description: "CBR at 2.5mm & 5.0mm penetration (soaked).",
-  frequency: [
-    { qty: 3000, unit: "cum", workItem: "Earthwork" },
-    { qty: 1000, unit: "cum", workItem: "GSB" },
-  ],
+  frequency: [{ qty: 5000, unit: "cum", workItem: "Earthwork" }, { qty: 5000, unit: "cum", workItem: "GSB", note: "QCR SB-8: 1 test per 5000 cum" }],
   fields: [
     n("load_25", "Load at 2.5 mm penetration", "kg"),
     n("load_50", "Load at 5.0 mm penetration", "kg"),
@@ -388,6 +381,7 @@ const soilCBR: TestDefinition = {
 
 const soilFSI: TestDefinition = {
   code: "SOIL-FSI",
+  qcrForms: ["EW-(A)"],
   name: "Free Swell Index",
   category: "Soil",
   isCode: "IS 2720 (Part 40)",
@@ -410,6 +404,7 @@ const soilFSI: TestDefinition = {
 
 const aggSieve: TestDefinition = {
   code: "AGG-SIEVE",
+  qcrForms: ["SB-1", "GB-2"],
   name: "Sieve Analysis",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
@@ -461,6 +456,7 @@ const aggSieve: TestDefinition = {
 
 const aggImpact: TestDefinition = {
   code: "AGG-AIV",
+  qcrForms: ["GB-1"],
   name: "Aggregate Impact Value",
   category: "Aggregate",
   isCode: "IS 2386 (Part 4)",
@@ -520,6 +516,7 @@ const aggLA: TestDefinition = {
 
 const aggFlakiness: TestDefinition = {
   code: "AGG-FI",
+  qcrForms: ["GB-3"],
   name: "Flakiness Index",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
@@ -1229,6 +1226,7 @@ const soilBB: TestDefinition = {
 // ---------- Natural Moisture Content (IS 2720 Part 2) — record only ----------
 const soilNMC: TestDefinition = {
   code: "SOIL-NMC",
+  qcrForms: ["EW-3"],
   name: "Natural Moisture Content",
   category: "Soil",
   isCode: "IS 2720 (Part 2)",
@@ -1248,6 +1246,7 @@ const soilNMC: TestDefinition = {
 // ---------- Moisture Content at Compaction (IS 2720 Part 2) ----------
 const soilMCC: TestDefinition = {
   code: "SOIL-MCC",
+  qcrForms: ["EW-6", "SB-3"],
   name: "Moisture Content at Compaction",
   category: "Soil",
   isCode: "IS 2720 (Part 2)",
@@ -1268,6 +1267,7 @@ const soilMCC: TestDefinition = {
 const LAYERS = ["Subgrade", "GSB", "WMM", "DBM", "BC", "PQC"];
 const soilThk: TestDefinition = {
   code: "SOIL-THK",
+  qcrForms: ["EW-7", "SB-5"],
   name: "Layer Thickness Check",
   category: "Soil",
   isCode: "MoRTH (field check)",
