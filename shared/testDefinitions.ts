@@ -467,7 +467,7 @@ const aggSieve: TestDefinition = {
 
 const aggImpact: TestDefinition = {
   code: "AGG-AIV",
-  qcrForms: ["GB-1"],
+  qcrForms: ["GB-1", "BL-4"],
   name: "Aggregate Impact Value",
   category: "Aggregate",
   isCode: "IS 2386 (Part 4)",
@@ -527,7 +527,7 @@ const aggLA: TestDefinition = {
 
 const aggFlakiness: TestDefinition = {
   code: "AGG-FI",
-  qcrForms: ["GB-3"],
+  qcrForms: ["GB-3", "BL-5"],
   name: "Flakiness Index",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
@@ -567,6 +567,7 @@ const aggElongation: TestDefinition = {
 
 const aggWA: TestDefinition = {
   code: "AGG-WA",
+  qcrForms: ["BL-7"],
   name: "Water Absorption",
   category: "Aggregate",
   isCode: "IS 2386 (Part 3)",
@@ -687,6 +688,7 @@ const bitDuctility: TestDefinition = {
 
 const bitViscosity: TestDefinition = {
   code: "BIT-VIS",
+  qcrForms: ["BL-1(G)"],
   name: "Viscosity Test",
   category: "Bitumen",
   isCode: "IS 1206",
@@ -782,6 +784,7 @@ const mixMarshall: TestDefinition = {
 
 const mixBinder: TestDefinition = {
   code: "MIX-BINDER",
+  qcrForms: ["BL-14"],
   name: "Binder Content (Extraction)",
   category: "Bituminous Mix",
   isCode: "ASTM D2172",
@@ -1285,7 +1288,7 @@ const soilMCC: TestDefinition = {
 const LAYERS = ["Subgrade", "GSB", "WMM", "DBM", "BC", "PQC"];
 const soilThk: TestDefinition = {
   code: "SOIL-THK",
-  qcrForms: ["EW-7", "SB-5"],
+  qcrForms: ["EW-7", "SB-5", "BL-10"],
   name: "Layer Thickness Check",
   category: "Soil",
   isCode: "MoRTH (field check)",
@@ -1329,6 +1332,7 @@ const aggSE: TestDefinition = {
 // ---------- Stripping Test (IS 6241) ----------
 const bitStrip: TestDefinition = {
   code: "BIT-STRIP",
+  qcrForms: ["BL-6"],
   name: "Stripping Test",
   category: "Bitumen",
   isCode: "IS 6241",
