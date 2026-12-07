@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FlaskConical, ClipboardList, FolderKanban, WifiOff, Calculator, Package, Users, LogOut, ChevronDown, ClipboardCheck } from "lucide-react";
+import { LayoutDashboard, FlaskConical, ClipboardList, FolderKanban, WifiOff, Calculator, Package, Users, LogOut, ChevronDown, ClipboardCheck, FileStack } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { pendingCount } from "../lib/offlineDb";
 import { useAuth } from "../lib/auth";
@@ -8,8 +8,9 @@ import { useSpecMode, type SpecMode } from "../lib/specMode";
 const TABS = [
   { path: "/", label: "Home", icon: LayoutDashboard },
   { path: "/tests", label: "Tests", icon: FlaskConical },
-  { path: "/inspection", label: "Inspect", icon: ClipboardCheck },
+  { path: "/inspection", label: "Inspect", icon: ClipboardCheck, FileStack },
   { path: "/planner", label: "Planner", icon: Calculator },
+  { path: "/qcr-sheets", label: "QCR", icon: FileStack },
   { path: "/calculator", label: "Calc", icon: Package },
   { path: "/register", label: "Register", icon: ClipboardList },
   { path: "/projects", label: "Projects", icon: FolderKanban },
