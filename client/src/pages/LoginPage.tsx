@@ -1,10 +1,42 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlaskConical, User, Lock, UserPlus, LogIn, ShieldCheck } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { useAuth } from "../lib/auth";
 
 export default function LoginPage() {
-  const { login, registerAdmin } = useAuth();
+  const { login, googleLogin, registerAdmin } = useAuth();
+  const { data: googleCfg } = trpc.auth.googleConfig.useQuery();
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+
+  // Google Identity Services button — anyone can sign up/in with Gmail.
+  useEffect(() => {
+    const clientId = googleCfg?.clientId;
+    if (!clientId || !googleBtnRef.current) return;
+    const render = () => {
+      const g = (window as any).google;
+      if (!g?.accounts?.id || !googleBtnRef.current) return;
+      g.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (resp: any) => {
+          setError(""); setBusy(true);
+          try { await googleLogin(resp.credential); }
+          catch (err: any) { setError(err?.message || "Google sign-in failed"); }
+          finally { setBusy(false); }
+        },
+      });
+      googleBtnRef.current.innerHTML = "";
+      g.accounts.id.renderButton(googleBtnRef.current, {
+        theme: "outline", size: "large", width: 320,
+        text: "continue_with", shape: "rectangular",
+      });
+    };
+    if ((window as any).google?.accounts?.id) { render(); return; }
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }, [googleCfg?.clientId, googleLogin]);
   const { data: needsSetup, isLoading: checkingSetup } = trpc.auth.needsSetup.useQuery();
 
   const [mode, setMode] = useState<"login" | "setup">("login");
@@ -124,6 +156,11 @@ export default function LoginPage() {
                 {busy ? "Please wait…" : isSetup ? "Create Admin Account" : "Sign In"}
               </button>
 
+              {!isSetup && (
+                <p className="text-center text-[12px] text-slate-400">
+                  Password bhool gaye? Gmail se sign in karo, ya admin se password reset karwao.
+                </p>
+              )}
               {!needsSetup && (
                 <button
                   type="button"
@@ -135,6 +172,20 @@ export default function LoginPage() {
               )}
             </form>
           )}
+
+          {googleCfg?.clientId ? (
+            <div className="mt-5">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex-1 border-t border-slate-200" />
+                <span className="text-[11px] font-semibold text-slate-400 uppercase">or</span>
+                <div className="flex-1 border-t border-slate-200" />
+              </div>
+              <div ref={googleBtnRef} className="flex justify-center" />
+              <p className="text-center text-[12px] text-slate-400 mt-3">
+                Koi bhi apne Gmail se sign up kar sakta hai — pehli baar account apne aap ban jayega.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <p className="text-center text-[11px] text-slate-400 mt-6">

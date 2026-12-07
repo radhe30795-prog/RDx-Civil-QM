@@ -89,6 +89,67 @@ export const appRouter = router({
         await db.insert(sessions).values({ userId: u.id, token, expiresAt } as any);
         return { token, user: toSafeUser(u) };
       }),
+    // ---- Google (Gmail) sign-in / sign-up ----
+    // Client ID comes from Render env GOOGLE_CLIENT_ID; button stays hidden until set.
+    googleConfig: publicProcedure.query(() => ({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+    })),
+    googleLogin: publicProcedure
+      .input(z.object({ credential: z.string().min(10) }))
+      .mutation(async ({ input }) => {
+        const clientId = process.env.GOOGLE_CLIENT_ID || "";
+        if (!clientId) throw new Error("Google sign-in is not configured yet");
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const resp = await fetch(
+          `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(input.credential)}`
+        );
+        if (!resp.ok) throw new Error("Google sign-in failed — please try again");
+        const info: any = await resp.json();
+        if (info.aud !== clientId) throw new Error("Google sign-in failed — audience mismatch");
+        if (info.email_verified !== "true" && info.email_verified !== true)
+          throw new Error("Your Google email is not verified");
+        const email = String(info.email || "").toLowerCase().trim();
+        if (!email) throw new Error("Google account has no email");
+        const rows = await db.select().from(users).where(eq(users.username, email)).limit(1);
+        let u = rows[0] as any;
+        if (!u) {
+          const anyUser = await db.select({ id: users.id }).from(users).limit(1);
+          const adminEmail = (process.env.ADMIN_EMAIL || "imreal.rdx@gmail.com").toLowerCase();
+          const role = anyUser.length === 0 || email === adminEmail ? "admin" : "user";
+          // Random unusable password — Google users sign in with Google only.
+          const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+          const [res] = await db.insert(users).values({
+            username: email, passwordHash,
+            name: String(info.name || email).slice(0, 120), role, isActive: 1,
+          } as any);
+          const [created] = await db.select().from(users)
+            .where(eq(users.id, Number((res as any).insertId))).limit(1);
+          u = created as any;
+        }
+        if (!u.isActive) throw new Error("Account is deactivated — contact your admin");
+        const token = crypto.randomBytes(32).toString("hex");
+        const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+        await db.insert(sessions).values({ userId: u.id, token, expiresAt } as any);
+        return { token, user: toSafeUser(u) };
+      }),
+    changePassword: protectedProcedure
+      .input(z.object({
+        currentPassword: z.string().min(1),
+        newPassword: z.string().min(6, "Password must be at least 6 characters"),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        const rows = await db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1);
+        const u = rows[0] as any;
+        if (!u) throw new Error("User not found");
+        const ok = await bcrypt.compare(input.currentPassword, u.passwordHash);
+        if (!ok) throw new Error("Current password is wrong");
+        const passwordHash = await bcrypt.hash(input.newPassword, 10);
+        await db.update(users).set({ passwordHash } as any).where(eq(users.id, u.id));
+        return { ok: true };
+      }),
     logout: protectedProcedure
       .input(z.object({ token: z.string() }).nullish())
       .mutation(async ({ input, ctx }) => {

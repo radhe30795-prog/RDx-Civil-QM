@@ -32,9 +32,10 @@ export default function PrivacyPage() {
         <h2 className="font-bold text-base text-slate-800">Where data is stored</h2>
         <p>
           Data is stored in the user's own TiDB Cloud (MySQL-compatible) database, on
-          infrastructure the user controls. The app's server runs on Render. There is
-          no Firebase, no third-party analytics, no advertising SDK and no crash-reporting
-          service in the app.
+          infrastructure the user controls. The app's server runs on Render. Sign-in is
+          by username/password or Google (Gmail) — Google sign-in shares only the user's
+          name and email with the app, used to create the account. There is no
+          third-party analytics, no advertising SDK and no crash-reporting service.
         </p>
 
         <h2 className="font-bold text-base text-slate-800">Data sharing</h2>

@@ -14,6 +14,7 @@ interface AuthState {
   user: AuthUser | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
+  googleLogin: (credential: string) => Promise<void>;
   registerAdmin: (username: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -57,6 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await utils.invalidate();
   }, [utils]);
 
+  const googleLogin = useCallback(async (credential: string) => {
+    const res = await utils.client.auth.googleLogin.mutate({ credential });
+    setAuthToken(res.token);
+    setUser(res.user as AuthUser);
+    await utils.invalidate();
+  }, [utils]);
+
   const registerAdmin = useCallback(async (username: string, password: string, name: string) => {
     const res = await utils.client.auth.register.mutate({ username, password, name });
     setAuthToken(res.token);
@@ -77,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [utils]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, registerAdmin, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, login, googleLogin, registerAdmin, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );
