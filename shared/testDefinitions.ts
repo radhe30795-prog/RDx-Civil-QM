@@ -1752,6 +1752,8 @@ export interface PlannerRow {
   required: number;
   note?: string;
   qcrForms?: string[];
+  freqQty: number;
+  freqUnit: string;
 }
 
 /**
@@ -1783,6 +1785,8 @@ export function getPlannerRows(
         required,
         note: f.note,
         qcrForms: def.qcrForms,
+        freqQty: f.qty,
+        freqUnit: f.unit,
       });
     }
   }
