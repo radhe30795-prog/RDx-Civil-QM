@@ -50,7 +50,13 @@ export function QcrGraph(p: GraphProps) {
   return (
     <div className="mt-3">
       <p className="text-center text-xs font-bold text-slate-700">{p.title}</p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full border border-slate-300 bg-white">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full border border-slate-400 bg-white">
+        {Array.from({ length: 25 }, (_, i) => L + ((W - L - R) * i) / 24).map((x, i) => (
+          <line key={`v${i}`} x1={x} x2={x} y1={T} y2={H - B} stroke={i % 4 === 0 ? "#bbf7d0" : "#ecfdf5"} strokeWidth="1" />
+        ))}
+        {Array.from({ length: 17 }, (_, i) => T + ((H - T - B) * i) / 16).map((y, i) => (
+          <line key={`h${i}`} x1={L} x2={W - R} y1={y} y2={y} stroke={i % 4 === 0 ? "#bbf7d0" : "#ecfdf5"} strokeWidth="1" />
+        ))}
         {yTicks.map((t, i) => (
           <g key={i}>
             <line x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} stroke="#e2e8f0" strokeWidth="1" />
@@ -100,13 +106,13 @@ export function QcrTable({ head, children }: { head: ReactNode; children: ReactN
   return (
     <table className="w-full text-xs border border-slate-400 mt-2">
       <thead>
-        <tr className="bg-slate-50">{head}</tr>
+        <tr>{head}</tr>
       </thead>
       <tbody>{children}</tbody>
     </table>
   );
 }
 
-export const th = "border border-slate-400 px-1.5 py-1 text-center font-semibold";
+export const th = "border border-[#1e3a5f] px-1.5 py-1.5 text-center font-semibold bg-[#1e3a5f] text-white";
 export const td = "border border-slate-400 px-1.5 py-1.5";
 export const tdc = "border border-slate-400 px-1.5 py-1.5 text-center font-mono";

@@ -65,9 +65,18 @@ body {
 }
 
 @media print {
+  @page { size: A4; margin: 10mm; }
   .no-print { display: none !important; }
   body { background: #fff; }
-  .qm-card { box-shadow: none; border: 1px solid #e2e8f0; }
-  .qcr-sheet { page-break-after: always; break-after: page; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .qm-card { box-shadow: none; border: 1px solid #cbd5e1; }
+  .qcr-sheet {
+    page-break-after: always; break-after: page;
+    border: none !important; border-radius: 0 !important;
+    padding: 0 !important; font-size: 12px;
+  }
   .qcr-sheet:last-child { page-break-after: auto; break-after: auto; }
+  .qcr-sheet table { break-inside: avoid; }
+  .qcr-sheet svg { break-inside: avoid; }
+  main { padding: 0 !important; max-width: none !important; }
 }

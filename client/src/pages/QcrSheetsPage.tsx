@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Printer, FileStack } from "lucide-react";
+import { Printer, FileStack, ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPlannerRows, getTestDef, computeTest, type PlannerRow } from "../../../shared/testDefinitions";
 import { demoInputs, demoSieveInputsForPreset } from "../../../shared/demoSamples";
@@ -11,6 +11,19 @@ interface Sheet {
   workItem: string;
   sampleNo: string;
   index: number;
+  formNo?: string;
+}
+
+/**
+ * QCR form for a work item: Earthwork → EW-*, GSB → SB-*.
+ * WMM follows MoRTH (GSB-like layout, per user 2026-12-07) and has no
+ * PMGSY QCR form number, so its sheets carry no Form No. and are
+ * numbered WMM-<test code>/NN instead of borrowing SB/GB numbers.
+ */
+function formFor(workItem: string, row: PlannerRow): string | undefined {
+  if (workItem === "WMM") return undefined;
+  const prefix = workItem === "Earthwork" ? "EW" : "SB";
+  return row.qcrForms?.find((f) => f.startsWith(prefix)) || row.qcrForms?.[0] || row.code;
 }
 
 /**
@@ -31,6 +44,7 @@ export default function QcrSheetsPage() {
   const [generated, setGenerated] = useState(false);
   const [mode, setMode] = useState<"blank" | "demo">("blank");
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
+  const [current, setCurrent] = useState(0);
 
   const projectName =
     (projects || []).find((p: any) => String(p.id) === projectId)?.name || road;
@@ -59,14 +73,16 @@ export default function QcrSheetsPage() {
     const counters: Record<string, number> = {};
     for (const g of groups) {
       for (const row of g.rows) {
-        const form = row.qcrForms?.[g.workItem === "GSB" && row.qcrForms.length > 1 ? 1 : 0] || row.code;
+        const formNo = formFor(g.workItem, row);
+        const prefix = formNo || `WMM-${row.code}`;
         for (let i = 0; i < row.required; i++) {
-          counters[form] = (counters[form] || 0) + 1;
+          counters[prefix] = (counters[prefix] || 0) + 1;
           out.push({
             row,
             workItem: g.workItem,
-            sampleNo: `${form}/${String(counters[form]).padStart(2, "0")}`,
-            index: counters[form] - 1,
+            sampleNo: `${prefix}/${String(counters[prefix]).padStart(2, "0")}`,
+            index: counters[prefix] - 1,
+            formNo,
           });
         }
       }
@@ -91,10 +107,9 @@ export default function QcrSheetsPage() {
         <FileStack size={20} /> QCR Sheets Generator
       </h2>
       <p className="text-xs text-slate-500 -mt-2">
-        Road ki quantity daalo — QCR frequency se jitne test chahiye, utni QCR sheets
-        sample numbering aur prescribed limits ke saath taiyaar ho jayengi. Blank mode me
-        reading asal test ki bharni hai; Demo mode me sample readings ke saath PASS sheets
-        banti hain (watermark ke saath, register me save nahi hoti).
+        Enter road quantities — QCR sheets are generated as per QCR frequency, with sample
+        numbering and prescribed limits. Blank mode is for actual test readings; Demo mode
+        generates PASS sheets with sample readings (watermarked, never saved to the register).
       </p>
 
       <div className="qm-card space-y-3 no-print">
@@ -108,7 +123,7 @@ export default function QcrSheetsPage() {
           </select>
         </div>
         <div>
-          <label className="qm-label">Road / Section (agar project list me nahi)</label>
+          <label className="qm-label">Road / Section (if not in project list)</label>
           <input className="qm-input" value={road} onChange={(e) => setRoad(e.target.value)}
             placeholder="e.g. Bhithuwa Bahelapara to Ghurwa" />
         </div>
@@ -131,12 +146,12 @@ export default function QcrSheetsPage() {
           <div>
             <label className="qm-label">WMM area (sqm)</label>
             <input type="number" className="qm-input" value={wmmArea}
-              onChange={(e) => setWmmArea(e.target.value)} placeholder="FDD ke liye" />
+              onChange={(e) => setWmmArea(e.target.value)} placeholder="For FDD" />
           </div>
           <div>
             <label className="qm-label">GSB area (sqm)</label>
             <input type="number" className="qm-input" value={gsbArea}
-              onChange={(e) => setGsbArea(e.target.value)} placeholder="FDD ke liye" />
+              onChange={(e) => setGsbArea(e.target.value)} placeholder="For FDD" />
           </div>
         </div>
         <div>
@@ -157,8 +172,8 @@ export default function QcrSheetsPage() {
           </div>
           {mode === "demo" && (
             <p className="text-xs text-amber-700 mt-1">
-              Demo sheets par "AUTO-GENERATED — NOT ACTUAL TEST DATA" watermark rahega aur ye
-              test register me save nahi hongi. Actual record ke liye asal reading entry karni hogi.
+              Demo sheets carry an "AUTO-GENERATED — NOT ACTUAL TEST DATA" watermark and are
+              never saved to the test register. Actual records need actual readings.
             </p>
           )}
         </div>
@@ -169,7 +184,7 @@ export default function QcrSheetsPage() {
 
       {generated && sheets.length === 0 && (
         <p className="text-sm text-slate-400 text-center py-6">
-          Quantity daalo, phir Generate dabao.
+          Enter quantity, then press Generate.
         </p>
       )}
 
@@ -180,7 +195,7 @@ export default function QcrSheetsPage() {
               Total {sheets.length} sheets
             </h3>
             <p className="text-xs text-slate-500 mb-2">
-              Frequency QAP/specification ke hisaab se badal sakte ho — sheets turant recalculate hongi.
+              Frequency can be edited as per project QAP/specification — sheets recalculate instantly.
             </p>
             <div className="space-y-1.5 text-sm">
               {summary.map((s) => {
@@ -188,7 +203,7 @@ export default function QcrSheetsPage() {
                 return (
                   <div key={key} className="flex items-center justify-between gap-2">
                     <span className="flex-1">
-                      {s.row.qcrForms ? `QCR ${s.row.qcrForms.join(" / ")} — ` : ""}
+                      {formFor(s.workItem, s.row) ? `QCR ${formFor(s.workItem, s.row)} — ` : ""}
                       {s.row.name} ({s.workItem})
                     </span>
                     <span className="text-xs text-slate-500 whitespace-nowrap">1 per</span>
@@ -206,13 +221,65 @@ export default function QcrSheetsPage() {
             </div>
             {sheets.length > 200 && (
               <p className="text-xs text-amber-700 mt-2">
-                200 se zyada sheets hain — print me samay lagega. Quantity check kar lo.
+                More than 200 sheets — printing will take time. Please check the quantity.
               </p>
             )}
           </div>
           <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
             <Printer size={18} /> Print All Sheets / Save as PDF
           </button>
+
+          {/* Sheet viewer: left/right slider + up/down scroll */}
+          <div className="qm-card no-print !py-3">
+            <div className="flex items-center gap-2">
+              <button
+                className="qm-btn !px-3 bg-white border-2 border-slate-200 text-slate-700 disabled:opacity-40"
+                disabled={current <= 0}
+                onClick={() => setCurrent(Math.max(0, current - 1))}
+                aria-label="Previous sheet"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={sheets.length - 1}
+                value={Math.min(current, sheets.length - 1)}
+                onChange={(e) => setCurrent(parseInt(e.target.value))}
+                className="flex-1 accent-[#1e3a5f]"
+                aria-label="Sheet slider"
+              />
+              <button
+                className="qm-btn !px-3 bg-white border-2 border-slate-200 text-slate-700 disabled:opacity-40"
+                disabled={current >= sheets.length - 1}
+                onClick={() => setCurrent(Math.min(sheets.length - 1, current + 1))}
+                aria-label="Next sheet"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <p className="text-center text-xs font-bold text-slate-600 mt-1">
+              Sheet {Math.min(current, sheets.length - 1) + 1} / {sheets.length}
+              {" — "}{sheets[Math.min(current, sheets.length - 1)]?.row.name}
+              {" ("}{sheets[Math.min(current, sheets.length - 1)]?.sampleNo}{")"}
+            </p>
+          </div>
+          <div className="fixed right-3 bottom-24 z-20 flex flex-col gap-2 no-print">
+            <button
+              className="w-11 h-11 rounded-full bg-[#1e3a5f] text-white shadow-lg flex items-center justify-center active:scale-95"
+              onClick={() => window.scrollBy({ top: -window.innerHeight * 0.8, behavior: "smooth" })}
+              aria-label="Scroll up"
+            >
+              <ChevronUp size={22} />
+            </button>
+            <button
+              className="w-11 h-11 rounded-full bg-[#1e3a5f] text-white shadow-lg flex items-center justify-center active:scale-95"
+              onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
+              aria-label="Scroll down"
+            >
+              <ChevronDown size={22} />
+            </button>
+          </div>
           {sheets.map((s, i) => {
             const def = getTestDef(s.row.code);
             if (!def) return null;
@@ -222,10 +289,10 @@ export default function QcrSheetsPage() {
               if (wmm) inputs = demoSieveInputsForPreset(wmm, s.index);
             }
             return (
+              <div key={i} className={i === Math.min(current, sheets.length - 1) ? "" : "hidden print:block"}>
               <QcrSheet
-                key={i}
                 def={def}
-                formNo={s.row.qcrForms?.join(" / ")}
+                formNo={s.formNo}
                 road={projectName}
                 sampleNo={mode === "demo" ? `DEMO-${s.sampleNo}` : s.sampleNo}
                 layer={s.workItem}
@@ -233,7 +300,16 @@ export default function QcrSheetsPage() {
                 result={inputs ? computeTest(def, inputs) : null}
                 demoIndex={mode === "demo" ? s.index : undefined}
                 watermark={mode === "demo"}
+                presetLabel={
+                  s.workItem === "WMM" && s.row.code === "AGG-SIEVE"
+                    ? "WMM — MoRTH Table 400-11"
+                    : undefined
+                }
+                registerLabel={
+                  s.workItem === "WMM" ? "MoRTH Specifications — Wet Mix Macadam" : undefined
+                }
               />
+              </div>
             );
           })}
         </>

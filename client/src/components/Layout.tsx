@@ -61,7 +61,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col max-w-md mx-auto bg-slate-100">
+    <div className="min-h-screen flex flex-col max-w-md mx-auto bg-slate-100 print:max-w-none print:bg-white">
       {/* Header */}
       <header className="no-print sticky top-0 z-10 bg-[#1e3a5f] text-white px-4 py-3 shadow">
         <div className="flex items-center justify-between">
@@ -135,7 +135,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Content */}
-      <main className="flex-1 px-3 py-3 pb-24">{children}</main>
+      <main className="flex-1 px-3 py-3 pb-24 print:p-0">{children}</main>
 
       {/* Bottom nav */}
       <nav className="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] z-10">

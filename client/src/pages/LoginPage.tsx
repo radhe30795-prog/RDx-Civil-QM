@@ -158,7 +158,7 @@ export default function LoginPage() {
 
               {!isSetup && (
                 <p className="text-center text-[12px] text-slate-400">
-                  Password bhool gaye? Gmail se sign in karo, ya admin se password reset karwao.
+                  Forgot password? Sign in with Gmail, or ask your admin to reset it.
                 </p>
               )}
               {!needsSetup && (
@@ -182,7 +182,7 @@ export default function LoginPage() {
               </div>
               <div ref={googleBtnRef} className="flex justify-center" />
               <p className="text-center text-[12px] text-slate-400 mt-3">
-                Koi bhi apne Gmail se sign up kar sakta hai — pehli baar account apne aap ban jayega.
+                Anyone can sign up with Gmail — the account is created automatically on first sign-in.
               </p>
             </div>
           ) : null}
