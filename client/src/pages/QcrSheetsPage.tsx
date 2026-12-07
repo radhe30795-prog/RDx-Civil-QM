@@ -21,6 +21,15 @@ interface Sheet {
  * PMGSY QCR form number, so its sheets carry no Form No. and are
  * numbered WMM-<test code>/NN instead of borrowing SB/GB numbers.
  */
+/** Layer name printed on the sheet — the layer actually being tested. */
+function layerFor(workItem: string, formNo?: string): string {
+  if (formNo?.startsWith("EW")) return "Earthwork";
+  if (formNo?.startsWith("SB")) return "GSB";
+  if (formNo?.startsWith("GB")) return "Granular Base";
+  if (formNo?.startsWith("BL")) return "Bituminous";
+  return workItem;
+}
+
 function formFor(workItem: string, row: PlannerRow): string | undefined {
   if (workItem === "WMM") return undefined;
   const prefix = workItem === "Earthwork" ? "EW" : "SB";
@@ -39,6 +48,7 @@ export default function QcrSheetsPage() {
   const [road, setRoad] = useState("");
   const [ewQty, setEwQty] = useState("");
   const [gsbQty, setGsbQty] = useState("");
+  const [gsbGrade, setGsbGrade] = useState("pmgsy-gsb2");
   const [gsbArea, setGsbArea] = useState("");
   const [wmmQty, setWmmQty] = useState("");
   const [wmmArea, setWmmArea] = useState("");
@@ -158,6 +168,13 @@ export default function QcrSheetsPage() {
             <label className="qm-label">GSB (cum)</label>
             <input type="number" className="qm-input" value={gsbQty}
               onChange={(e) => setGsbQty(e.target.value)} placeholder="e.g. 3000" />
+            <select className="qm-input mt-1" value={gsbGrade} onChange={(e) => setGsbGrade(e.target.value)}>
+              {presetsForSection("PMGSY")
+                .filter((x) => x.id.startsWith("pmgsy-gsb"))
+                .map((x) => (
+                  <option key={x.id} value={x.id}>{x.label}</option>
+                ))}
+            </select>
           </div>
           <div>
             <label className="qm-label">WMM (cum)</label>
@@ -331,7 +348,8 @@ export default function QcrSheetsPage() {
             if (!def) return null;
             let inputs = mode === "demo" ? demoInputs(s.row.code, s.index) : null;
             const presetId =
-              s.workItem === "WMM" ? "wmm"
+              s.workItem === "GSB" ? gsbGrade
+              : s.workItem === "WMM" ? "wmm"
               : s.workItem === "MSS" ? "pmgsy-mss-a"
               : s.workItem === "PMC" ? "pmgsy-ogpc"
               : s.workItem === "Seal Coat" ? "pmgsy-seal-a"
@@ -348,7 +366,7 @@ export default function QcrSheetsPage() {
                 formNo={s.formNo}
                 road={projectName}
                 sampleNo={mode === "demo" ? `DEMO-${s.sampleNo}` : s.sampleNo}
-                layer={s.workItem}
+                layer={layerFor(s.workItem, s.formNo)}
                 inputs={inputs}
                 result={inputs ? computeTest(def, inputs) : null}
                 demoIndex={mode === "demo" ? s.index : undefined}
