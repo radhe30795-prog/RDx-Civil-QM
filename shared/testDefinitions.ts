@@ -1232,6 +1232,7 @@ const soilNMC: TestDefinition = {
   isCode: "IS 2720 (Part 2)",
   description: "Oven-dry method — record value (indicative, no pass/fail).",
   indicative: true,
+  frequency: [{ qty: 500, unit: "cum", workItem: "Earthwork", note: "QCR EW-3: 1 test per 500 cum" }],
   fields: [
     n("c_wt", "Container weight", "g"),
     n("c_wet", "Container + wet soil", "g"),
@@ -1750,6 +1751,7 @@ export interface PlannerRow {
   frequency: string;
   required: number;
   note?: string;
+  qcrForms?: string[];
 }
 
 /**
@@ -1780,6 +1782,7 @@ export function getPlannerRows(
         frequency: `1 per ${f.qty} ${f.unit}`,
         required,
         note: f.note,
+        qcrForms: def.qcrForms,
       });
     }
   }

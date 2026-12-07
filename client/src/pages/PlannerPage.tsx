@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { Calculator, ClipboardList } from "lucide-react";
+import { Calculator, ClipboardList, Printer, FileStack } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import {
   WORK_ITEMS,
@@ -103,6 +103,18 @@ export default function PlannerPage() {
         )}
       </div>
 
+      {/* Print header */}
+      {rows.length > 0 && (
+        <div className="hidden print:block text-center border-b-2 border-[#1e3a5f] pb-2">
+          <h1 className="text-lg font-bold text-[#1e3a5f]">RDx Civil QM — Test Requirement Sheet</h1>
+          <p className="text-xs text-slate-600">
+            {(projects || []).find((p: any) => String(p.id) === projectId)?.name || "All projects"}
+            {" • "}{workItem}: {qty} {effUnit}
+            {" • "}Required {totalReq} • Done {totalDone} • Pending {Math.max(0, totalReq - totalDone)}
+          </p>
+        </div>
+      )}
+
       {/* Summary */}
       {rows.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
@@ -143,6 +155,11 @@ export default function PlannerPage() {
                       <Link href={`/entry/${r.code}`}>
                         <span className="font-semibold text-[#1e3a5f] cursor-pointer">{r.name}</span>
                       </Link>
+                      {r.qcrForms && (
+                        <span className="ml-2 text-[10px] font-bold bg-[#1e3a5f] text-white px-1.5 py-0.5 rounded-full align-middle">
+                          QCR {r.qcrForms.join(" / ")}
+                        </span>
+                      )}
                       {r.note && <div className="text-xs text-slate-400">{r.note}</div>}
                     </td>
                     <td className="px-3 py-2 text-xs text-slate-500 whitespace-nowrap">{r.frequency}</td>
@@ -161,6 +178,18 @@ export default function PlannerPage() {
           Enter quantity above to calculate required tests.
         </p>
       )}
+
+      {rows.length > 0 && (
+        <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
+          <Printer size={18} /> Print Requirement Sheet / Save as PDF
+        </button>
+      )}
+
+      <Link href="/qcr-sheets">
+        <span className="qm-btn qm-btn-accent w-full cursor-pointer no-print">
+          <FileStack size={18} /> Generate Blank QCR Sheets
+        </span>
+      </Link>
 
       <Link href="/register">
         <span className="qm-btn w-full bg-white border-2 border-slate-200 text-slate-700 cursor-pointer">

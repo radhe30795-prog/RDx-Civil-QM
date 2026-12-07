@@ -11,6 +11,7 @@ import EntryPage from "./pages/EntryPage";
 import RegisterPage from "./pages/RegisterPage";
 import ReportPage from "./pages/ReportPage";
 import PlannerPage from "./pages/PlannerPage";
+import QcrSheetsPage from "./pages/QcrSheetsPage";
 import CalculatorPage from "./pages/CalculatorPage";
 import LoginPage from "./pages/LoginPage";
 import UsersPage from "./pages/UsersPage";
@@ -54,6 +55,7 @@ function Gate() {
         </Route>
         <Route path="/register" component={RegisterPage} />
         <Route path="/planner" component={PlannerPage} />
+        <Route path="/qcr-sheets" component={QcrSheetsPage} />
         <Route path="/calculator" component={CalculatorPage} />
         <Route path="/users" component={UsersPage} />
         <Route path="/inspection" component={InspectionPage} />

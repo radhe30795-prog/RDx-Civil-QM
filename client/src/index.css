@@ -68,4 +68,6 @@ body {
   .no-print { display: none !important; }
   body { background: #fff; }
   .qm-card { box-shadow: none; border: 1px solid #e2e8f0; }
+  .qcr-sheet { page-break-after: always; break-after: page; }
+  .qcr-sheet:last-child { page-break-after: auto; break-after: auto; }
 }
