@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "wouter";
 import { Printer, FileStack, ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPlannerRows, getTestDef, computeTest, type PlannerRow } from "../../../shared/testDefinitions";
@@ -120,6 +121,11 @@ export default function QcrSheetsPage() {
     <div className="space-y-3">
       <h2 className="text-lg font-bold flex items-center gap-2">
         <FileStack size={20} /> QCR Sheets Generator
+        <Link href="/abstract" className="ml-auto no-print">
+          <span className="text-xs font-semibold text-[#1e3a5f] border border-slate-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer">
+            Abstract of Tests →
+          </span>
+        </Link>
       </h2>
       <p className="text-xs text-slate-500 -mt-2">
         Enter road quantities — QCR sheets are generated as per QCR frequency, with sample
