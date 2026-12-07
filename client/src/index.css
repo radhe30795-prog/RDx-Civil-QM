@@ -65,7 +65,7 @@ body {
 }
 
 @media print {
-  @page { size: A4; margin: 10mm; }
+  @page { size: A4 landscape; margin: 10mm; }
   .no-print { display: none !important; }
   body { background: #fff; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

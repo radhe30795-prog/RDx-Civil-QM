@@ -104,7 +104,7 @@ export function QcrGraph(p: GraphProps) {
 
 export function QcrTable({ head, children }: { head: ReactNode; children: ReactNode }) {
   return (
-    <table className="w-full text-xs border border-slate-400 mt-2">
+    <table className="w-full text-xs border-2 border-black mt-2">
       <thead>
         <tr>{head}</tr>
       </thead>
@@ -113,6 +113,6 @@ export function QcrTable({ head, children }: { head: ReactNode; children: ReactN
   );
 }
 
-export const th = "border border-[#1e3a5f] px-1.5 py-1.5 text-center font-semibold bg-[#1e3a5f] text-white";
-export const td = "border border-slate-400 px-1.5 py-1.5";
-export const tdc = "border border-slate-400 px-1.5 py-1.5 text-center font-mono";
+export const th = "border border-black px-1.5 py-1.5 text-center font-bold bg-slate-100";
+export const td = "border border-black px-1.5 py-1.5";
+export const tdc = "border border-black px-1.5 py-1.5 text-center font-mono";
