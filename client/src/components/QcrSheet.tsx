@@ -336,7 +336,8 @@ function PlBody({ inputs, result, demoIndex }: QcrSheetProps) {
 }
 
 function SieveBody({ inputs, result }: QcrSheetProps) {
-  const preset = presetsForSection("PMGSY").find((x) => x.label === inputs?.preset)
+  const preset = [...presetsForSection("PMGSY"), ...presetsForSection("MoRTH")]
+      .find((x) => x.label === inputs?.preset)
     || presetsForSection("PMGSY").find((x) => x.label === "GSB Grading II — PMGSY Table 400.1-A");
   if (!preset) return <GenericBody def={undefined as any} road="" sampleNo="" layer="" inputs={inputs} result={result} />;
   const total = num(inputs?.wt_total);

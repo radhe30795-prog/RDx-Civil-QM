@@ -62,9 +62,16 @@ export function demoSievePreset(): GradationPreset | undefined {
 export function demoSieveInputs(index: number): Record<string, string> | null {
   const preset = demoSievePreset();
   if (!preset) return null;
+  return demoSieveInputsForPreset(preset, index);
+}
+
+export function demoSieveInputsForPreset(
+  preset: GradationPreset, index: number
+): Record<string, string> {
+  const total0 = 5000; void total0;
   const total = 5000;
   const out: Record<string, string> = {
-    spec_section: "PMGSY",
+    spec_section: preset.section === "MoRTH" ? "MoRTH" : "PMGSY",
     preset: preset.label,
     wt_total: String(total),
   };

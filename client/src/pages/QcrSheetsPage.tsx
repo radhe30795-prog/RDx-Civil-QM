@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Printer, FileStack } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPlannerRows, getTestDef, computeTest, type PlannerRow } from "../../../shared/testDefinitions";
-import { demoInputs } from "../../../shared/demoSamples";
+import { demoInputs, demoSieveInputsForPreset } from "../../../shared/demoSamples";
+import { presetsForSection } from "../../../shared/gradationPresets";
 import QcrSheet from "../components/QcrSheet";
 
 interface Sheet {
@@ -25,6 +26,8 @@ export default function QcrSheetsPage() {
   const [ewQty, setEwQty] = useState("");
   const [gsbQty, setGsbQty] = useState("");
   const [gsbArea, setGsbArea] = useState("");
+  const [wmmQty, setWmmQty] = useState("");
+  const [wmmArea, setWmmArea] = useState("");
   const [generated, setGenerated] = useState(false);
   const [mode, setMode] = useState<"blank" | "demo">("blank");
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
@@ -35,7 +38,9 @@ export default function QcrSheetsPage() {
   const sheets = useMemo<Sheet[]>(() => {
     if (!generated) return [];
     const qtyOf = (w: string, u: string) =>
-      w === "Earthwork" ? parseFloat(ewQty) || 0 : u === "sqm" ? parseFloat(gsbArea) || 0 : parseFloat(gsbQty) || 0;
+      w === "Earthwork" ? parseFloat(ewQty) || 0
+      : w === "WMM" ? (u === "sqm" ? parseFloat(wmmArea) || 0 : parseFloat(wmmQty) || 0)
+      : u === "sqm" ? parseFloat(gsbArea) || 0 : parseFloat(gsbQty) || 0;
     const adjust = (workItem: string, rows: PlannerRow[]) =>
       rows.map((r) => {
         const key = `${workItem}|${r.code}|${r.freqUnit}`;
@@ -47,6 +52,8 @@ export default function QcrSheetsPage() {
       { workItem: "Earthwork", rows: adjust("Earthwork", getPlannerRows("Earthwork", parseFloat(ewQty) || 0, "cum")) },
       { workItem: "GSB", rows: adjust("GSB", getPlannerRows("GSB", parseFloat(gsbQty) || 0, "cum")) },
       { workItem: "GSB", rows: adjust("GSB", getPlannerRows("GSB", parseFloat(gsbArea) || 0, "sqm")) },
+      { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmQty) || 0, "cum")) },
+      { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmArea) || 0, "sqm")) },
     ];
     const out: Sheet[] = [];
     const counters: Record<string, number> = {};
@@ -65,7 +72,7 @@ export default function QcrSheetsPage() {
       }
     }
     return out;
-  }, [generated, ewQty, gsbQty, gsbArea, freqOverride]);
+  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, freqOverride]);
 
   const summary = useMemo(() => {
     const m = new Map<string, { row: PlannerRow; workItem: string; count: number }>();
@@ -115,6 +122,16 @@ export default function QcrSheetsPage() {
             <label className="qm-label">GSB (cum)</label>
             <input type="number" className="qm-input" value={gsbQty}
               onChange={(e) => setGsbQty(e.target.value)} placeholder="e.g. 3000" />
+          </div>
+          <div>
+            <label className="qm-label">WMM (cum)</label>
+            <input type="number" className="qm-input" value={wmmQty}
+              onChange={(e) => setWmmQty(e.target.value)} placeholder="MoRTH" />
+          </div>
+          <div>
+            <label className="qm-label">WMM area (sqm)</label>
+            <input type="number" className="qm-input" value={wmmArea}
+              onChange={(e) => setWmmArea(e.target.value)} placeholder="FDD ke liye" />
           </div>
           <div>
             <label className="qm-label">GSB area (sqm)</label>
@@ -199,7 +216,11 @@ export default function QcrSheetsPage() {
           {sheets.map((s, i) => {
             const def = getTestDef(s.row.code);
             if (!def) return null;
-            const inputs = mode === "demo" ? demoInputs(s.row.code, s.index) : null;
+            let inputs = mode === "demo" ? demoInputs(s.row.code, s.index) : null;
+            if (inputs && s.workItem === "WMM" && s.row.code === "AGG-SIEVE") {
+              const wmm = presetsForSection("MoRTH").find((x) => x.id === "wmm");
+              if (wmm) inputs = demoSieveInputsForPreset(wmm, s.index);
+            }
             return (
               <QcrSheet
                 key={i}
