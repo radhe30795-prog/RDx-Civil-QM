@@ -613,6 +613,7 @@ const BITUMEN_GRADES = ["VG-10", "VG-20", "VG-30", "VG-40"];
 
 const bitPenetration: TestDefinition = {
   code: "BIT-PEN",
+  qcrForms: ["BL-1(A)"],
   name: "Penetration Test",
   category: "Bitumen",
   isCode: "IS 1203",
@@ -639,6 +640,7 @@ const bitPenetration: TestDefinition = {
 
 const bitSoftening: TestDefinition = {
   code: "BIT-SP",
+  qcrForms: ["BL-1(C)"],
   name: "Softening Point (Ring & Ball)",
   category: "Bitumen",
   isCode: "IS 1205",
@@ -661,6 +663,7 @@ const bitSoftening: TestDefinition = {
 
 const bitDuctility: TestDefinition = {
   code: "BIT-DUC",
+  qcrForms: ["BL-1(B)"],
   name: "Ductility Test",
   category: "Bitumen",
   isCode: "IS 1208",
@@ -705,6 +708,7 @@ const bitViscosity: TestDefinition = {
 
 const bitFlashFire: TestDefinition = {
   code: "BIT-FF",
+  qcrForms: ["BL-1(F)"],
   name: "Flash & Fire Point",
   category: "Bitumen",
   isCode: "IS 1209",
@@ -724,6 +728,7 @@ const bitFlashFire: TestDefinition = {
 
 const bitSG: TestDefinition = {
   code: "BIT-SG",
+  qcrForms: ["BL-1(D)"],
   name: "Specific Gravity (Bitumen)",
   category: "Bitumen",
   isCode: "IS 1202",
@@ -1403,6 +1408,7 @@ const bitEmVis: TestDefinition = {
 // ---------- Rate of Spread — Prime Coat (MoRTH 502) ----------
 const bitPrime: TestDefinition = {
   code: "BIT-PRIME",
+  qcrForms: ["BL-3"],
   name: "Rate of Spread — Prime Coat",
   category: "Bitumen",
   isCode: "MoRTH 502",
@@ -1425,6 +1431,7 @@ const bitPrime: TestDefinition = {
 // ---------- Rate of Spread — Tack Coat (MoRTH 503) ----------
 const bitTack: TestDefinition = {
   code: "BIT-TACK",
+  qcrForms: ["BL-3"],
   name: "Rate of Spread — Tack Coat",
   category: "Bitumen",
   isCode: "MoRTH 503",
