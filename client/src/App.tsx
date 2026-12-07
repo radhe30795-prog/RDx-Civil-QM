@@ -1,4 +1,5 @@
 import { Route, Switch, useLocation } from "wouter";
+import { ProGate } from "./components/ProGate";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { trpc, getTrpcClient } from "./lib/trpc";
@@ -55,12 +56,12 @@ function Gate() {
           {(params) => <EntryPage code={params.code} />}
         </Route>
         <Route path="/register" component={RegisterPage} />
-        <Route path="/planner" component={PlannerPage} />
-        <Route path="/qcr-sheets" component={QcrSheetsPage} />
-        <Route path="/abstract" component={AbstractPage} />
-        <Route path="/calculator" component={CalculatorPage} />
+        <Route path="/planner">{() => <ProGate feature="Test Planner"><PlannerPage /></ProGate>}</Route>
+        <Route path="/qcr-sheets">{() => <ProGate feature="QCR Sheets"><QcrSheetsPage /></ProGate>}</Route>
+        <Route path="/abstract">{() => <ProGate feature="Abstract of Tests"><AbstractPage /></ProGate>}</Route>
+        <Route path="/calculator">{() => <ProGate feature="Calculator and Consumption Statement"><CalculatorPage /></ProGate>}</Route>
         <Route path="/users" component={UsersPage} />
-        <Route path="/inspection" component={InspectionPage} />
+        <Route path="/inspection">{() => <ProGate feature="Inspection"><InspectionPage /></ProGate>}</Route>
         <Route path="/photos/:projectId">
           {(params) => <PhotoSheetPage projectId={params.projectId} />}
         </Route>

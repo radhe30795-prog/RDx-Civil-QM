@@ -17,6 +17,7 @@ export const users = mysqlTable("users", {
   passwordHash: varchar("passwordHash", { length: 200 }).notNull(),
   name: varchar("name", { length: 120 }).notNull(),
   role: mysqlEnum("role", ["admin", "user"]).default("user").notNull(),
+  plan: mysqlEnum("plan", ["free", "pro"]).default("free").notNull(),
   isActive: tinyint("isActive").default(1).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

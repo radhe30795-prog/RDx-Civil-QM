@@ -4,6 +4,8 @@ import { ChevronRight, FlaskConical } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { CATEGORIES, getTestsByCategory, getTestDef, type TestCategory } from "../../../shared/testDefinitions";
 import { useSpecMode } from "../lib/specMode";
+import { isFreeTest } from "../../../shared/plan";
+import { ProBadge, AdBanner } from "../components/ProGate";
 
 const CAT_ICONS: Record<string, string> = {
   Soil: "🟤",
@@ -70,6 +72,7 @@ export default function TestsPage() {
               <div>
                 <div className="font-semibold text-sm">
                   {t.name}
+                  {!isFreeTest(t.code) && <span className="ml-2 align-middle"><ProBadge /></span>}
                   {specMode === "PMGSY" && getTestDef(t.code)?.qcrForms && (
                     <span className="ml-2 text-[10px] font-bold bg-[#1e3a5f] text-white px-1.5 py-0.5 rounded-full align-middle">
                       QCR {getTestDef(t.code)!.qcrForms!.join(" / ")}
@@ -85,6 +88,7 @@ export default function TestsPage() {
           </Link>
         ))}
       </div>
+      <AdBanner />
     </div>
   );
 }

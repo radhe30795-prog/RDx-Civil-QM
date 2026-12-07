@@ -6,11 +6,14 @@ import { presetsForSection } from "../../../shared/gradationPresets";
 import TestForm from "../components/TestForm";
 import { queueOfflineEntry } from "../lib/offlineDb";
 import { useSpecMode } from "../lib/specMode";
+import { isFreeTest } from "../../../shared/plan";
+import { useIsPro, ProUpsell } from "../components/ProGate";
 
 export default function EntryPage({ code }: { code: string }) {
   const [, nav] = useLocation();
   const [specMode] = useSpecMode();
   const def = getTestDef(code);
+  const isPro = useIsPro();
   const { data: projects } = trpc.projects.list.useQuery();
   const create = trpc.entries.create.useMutation();
   const [saving, setSaving] = useState(false);
@@ -29,6 +32,7 @@ export default function EntryPage({ code }: { code: string }) {
   });
 
   if (!def) return <p className="text-red-600">Unknown test: {code}</p>;
+  if (!isFreeTest(def.code) && !isPro) return <ProUpsell feature={def.name} />;
 
   const submit = async (rawInputs: Record<string, string>) => {
     if (!ctx.projectId) {

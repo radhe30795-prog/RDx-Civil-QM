@@ -6,6 +6,7 @@ import { router, publicProcedure, protectedProcedure, adminProcedure } from "./t
 import { getDb } from "./db";
 import { projects, testMasters, testEntries, consumptionStatements, users, sessions, roadSegments, crustProvisions, inspectionChecks } from "../drizzle/schema";
 import { CRUST_LAYERS } from "../shared/inspection";
+import { isFreeTest, isProUser } from "../shared/plan";
 import { TEST_DEFINITIONS, computeTest, getTestDef, CATEGORIES } from "../shared/testDefinitions";
 import type { SafeUser } from "../drizzle/schema";
 
@@ -203,6 +204,14 @@ export const appRouter = router({
         }
         return { ok: true };
       }),
+    setPlan: adminProcedure
+      .input(z.object({ userId: z.number(), plan: z.enum(["free", "pro"]) }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not connected");
+        await db.update(users).set({ plan: input.plan } as any).where(eq(users.id, input.userId));
+        return { ok: true };
+      }),
     resetPassword: adminProcedure
       .input(z.object({ id: z.number(), password: z.string().min(6, "Password must be at least 6 characters") }))
       .mutation(async ({ input }) => {
@@ -356,6 +365,8 @@ export const appRouter = router({
         if (!owned.length) throw new Error("Project not found");
         const def = getTestDef(input.testCode);
         if (!def) throw new Error("Unknown test code");
+        if (!isFreeTest(def.code) && !isProUser(ctx.user))
+          throw new Error("PRO_REQUIRED: This test is available in RDx Civil QM Pro");
         const masters = await db.select().from(testMasters).where(eq(testMasters.code, def.code));
         if (!masters[0]) throw new Error("Test master not seeded — run seed first");
         const computed = computeTest(def, input.inputs);

@@ -6,6 +6,7 @@ export interface AuthUser {
   username: string;
   name: string;
   role: "admin" | "user";
+  plan?: "free" | "pro";
   isActive: number;
   createdAt: string | Date;
 }

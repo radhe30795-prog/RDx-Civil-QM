@@ -43,6 +43,13 @@
       "when": 1795919451893,
       "tag": "0005_inspection_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1795919452893,
+      "tag": "0006_user_plan",
+      "breakpoints": true
     }
   ]
 }
