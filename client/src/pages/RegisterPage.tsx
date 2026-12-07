@@ -134,7 +134,14 @@ export default function RegisterPage() {
           <div key={r.entry.id} className="qm-card">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-semibold text-sm truncate">{r.master?.name || "Test"}</div>
+                <div className="font-semibold text-sm truncate">
+                  {r.master?.name || "Test"}
+                  {r.entry.inputs?.spec_section && (
+                    <span className="ml-2 text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full align-middle">
+                      {r.entry.inputs.spec_section}
+                    </span>
+                  )}
+                </div>
                 <div className="text-xs text-slate-500">
                   {r.entry.testDate}
                   {r.entry.sampleId ? ` • ${r.entry.sampleId}` : ""}

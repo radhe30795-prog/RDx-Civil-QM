@@ -2,11 +2,14 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "../lib/trpc";
 import { getTestDef } from "../../../shared/testDefinitions";
+import { presetsForSection } from "../../../shared/gradationPresets";
 import TestForm from "../components/TestForm";
 import { queueOfflineEntry } from "../lib/offlineDb";
+import { useSpecMode } from "../lib/specMode";
 
 export default function EntryPage({ code }: { code: string }) {
   const [, nav] = useLocation();
+  const [specMode] = useSpecMode();
   const def = getTestDef(code);
   const { data: projects } = trpc.projects.list.useQuery();
   const create = trpc.entries.create.useMutation();
@@ -27,11 +30,14 @@ export default function EntryPage({ code }: { code: string }) {
 
   if (!def) return <p className="text-red-600">Unknown test: {code}</p>;
 
-  const submit = async (inputs: Record<string, string>) => {
+  const submit = async (rawInputs: Record<string, string>) => {
     if (!ctx.projectId) {
       setMsg("Select a project first.");
       return;
     }
+    // Stamp the specification section on every entry (the sieve form's
+    // own toggle wins if the user switched inside the form).
+    const inputs = { ...rawInputs, spec_section: rawInputs.spec_section ?? specMode };
     setSaving(true);
     setMsg("");
     const payload = {
@@ -65,7 +71,12 @@ export default function EntryPage({ code }: { code: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold">{def.name}</h2>
+        <h2 className="text-lg font-bold">
+          {def.name}{" "}
+          <span className="text-xs font-bold bg-amber-500 text-[#1e3a5f] px-2 py-0.5 rounded-full align-middle">
+            {specMode}
+          </span>
+        </h2>
         <p className="text-xs text-slate-500">{def.category} • {def.isCode}</p>
         <p className="text-xs text-slate-500 mt-1">{def.description}</p>
       </div>
@@ -133,7 +144,22 @@ export default function EntryPage({ code }: { code: string }) {
         </div>
       </div>
 
-      <TestForm def={def} onSubmit={submit} submitting={saving} />
+      <TestForm
+        def={def}
+        onSubmit={submit}
+        submitting={saving}
+        initialInputs={
+          def.gradationPresets
+            ? {
+                spec_section: specMode,
+                preset:
+                  specMode === "PMGSY"
+                    ? "GSB Grading II — PMGSY Table 400.1-A"
+                    : presetsForSection(specMode).find((p) => p.section === specMode)?.label ?? "",
+              }
+            : undefined
+        }
+      />
 
       <div>
         <label className="qm-label">Remarks</label>

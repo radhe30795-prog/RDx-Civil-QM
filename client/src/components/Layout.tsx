@@ -3,6 +3,7 @@ import { LayoutDashboard, FlaskConical, ClipboardList, FolderKanban, WifiOff, Ca
 import { useEffect, useRef, useState } from "react";
 import { pendingCount } from "../lib/offlineDb";
 import { useAuth } from "../lib/auth";
+import { useSpecMode, type SpecMode } from "../lib/specMode";
 
 const TABS = [
   { path: "/", label: "Home", icon: LayoutDashboard },
@@ -23,6 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuth();
+  const [specMode, setSpecMode] = useSpecMode();
 
   const tabs = user?.role === "admin" ? [...TABS, ADMIN_TAB] : TABS;
 
@@ -66,6 +68,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h1 className="font-bold text-lg leading-tight">RDx Civil QM</h1>
             <p className="text-[11px] text-slate-300">Quality Control &amp; Lab Testing</p>
+            {/* Specification section switch: PMGSY | MoRTH */}
+            <div className="flex mt-2 bg-white/15 rounded-full p-0.5 w-fit">
+              {(["PMGSY", "MoRTH"] as SpecMode[]).map((sec) => (
+                <button
+                  key={sec}
+                  onClick={() => setSpecMode(sec)}
+                  className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    specMode === sec ? "bg-amber-500 text-[#1e3a5f]" : "text-white"
+                  }`}
+                >
+                  {sec}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {!online && (

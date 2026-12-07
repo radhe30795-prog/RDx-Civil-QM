@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ChevronRight, FlaskConical } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { CATEGORIES, getTestsByCategory, type TestCategory } from "../../../shared/testDefinitions";
+import { useSpecMode } from "../lib/specMode";
 
 const CAT_ICONS: Record<string, string> = {
   Soil: "🟤",
@@ -15,6 +16,7 @@ const CAT_ICONS: Record<string, string> = {
 };
 
 export default function TestsPage() {
+  const [specMode] = useSpecMode();
   const [cat, setCat] = useState<TestCategory | "All">("All");
   const { data: masters, isLoading } = trpc.testMasters.list.useQuery(
     cat === "All" ? {} : { category: cat }
@@ -34,8 +36,13 @@ export default function TestsPage() {
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-bold flex items-center gap-2">
-        <FlaskConical size={20} /> Select Test
+        <FlaskConical size={20} /> {specMode} Tests
       </h2>
+      <p className="text-xs text-slate-500 -mt-2">
+        {specMode === "PMGSY"
+          ? "PMGSY section — rural roads (MoRD) specifications. Sieve analysis opens with PMGSY gradings."
+          : "MoRTH section — highway specifications. Sieve analysis opens with MoRTH gradings."}
+      </p>
 
       {/* Category chips */}
       <div className="flex gap-2 overflow-x-auto pb-1 no-print">

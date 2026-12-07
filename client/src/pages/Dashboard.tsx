@@ -1,10 +1,18 @@
-import { Link } from "wouter";
-import { FlaskConical, CheckCircle2, XCircle, Clock, Plus, RefreshCw } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { FlaskConical, CheckCircle2, XCircle, Clock, Plus, RefreshCw, Route, Landmark } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPendingEntries, removePendingEntry } from "../lib/offlineDb";
 import { useState } from "react";
+import { useSpecMode, type SpecMode } from "../lib/specMode";
+
+const SECTIONS: { mode: SpecMode; title: string; sub: string; icon: typeof Route }[] = [
+  { mode: "PMGSY", title: "PMGSY Section", sub: "Rural Roads — MoRD specifications", icon: Route },
+  { mode: "MoRTH", title: "MoRTH Section", sub: "Highways — MoRTH specifications", icon: Landmark },
+];
 
 export default function Dashboard() {
+  const [, navigate] = useLocation();
+  const [specMode, setSpecMode] = useSpecMode();
   const { data: stats, refetch, isLoading } = trpc.dashboard.stats.useQuery({});
   const { data: projects } = trpc.projects.list.useQuery();
   const createEntry = trpc.entries.create.useMutation();
@@ -35,6 +43,32 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-3">
+      {/* Specification sections — PMGSY | MoRTH */}
+      <div className="grid grid-cols-2 gap-3">
+        {SECTIONS.map(({ mode, title, sub, icon: Icon }) => {
+          const active = specMode === mode;
+          return (
+            <button
+              key={mode}
+              onClick={() => {
+                setSpecMode(mode);
+                navigate("/tests");
+              }}
+              className={`qm-card text-left border-2 ${
+                active ? "border-amber-500 bg-amber-50" : "border-transparent"
+              }`}
+            >
+              <Icon size={26} className="text-[#1e3a5f]" />
+              <div className="font-bold mt-2">{title}</div>
+              <div className="text-xs text-slate-500">{sub}</div>
+              {active && (
+                <div className="text-[11px] font-bold text-amber-700 mt-1">● Current section</div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-3">
         <div className="qm-card">
