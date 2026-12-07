@@ -61,6 +61,9 @@ export type WorkItem =
   | "GSB"
   | "WMM"
   | "BT"
+  | "MSS"
+  | "PMC"
+  | "Seal Coat"
   | "DBM"
   | "BC"
   | "Prime Coat"
@@ -71,7 +74,7 @@ export type WorkItem =
   | "Bitumen";
 
 export const WORK_ITEMS: WorkItem[] = [
-  "Earthwork", "GSB", "WMM", "BT", "DBM", "BC",
+  "Earthwork", "GSB", "WMM", "BT", "MSS", "PMC", "Seal Coat", "DBM", "BC",
   "Prime Coat", "Tack Coat", "Concrete", "Steel", "Cement", "Bitumen",
 ];
 
@@ -82,6 +85,9 @@ export const WORK_ITEM_UNITS: Record<WorkItem, FrequencyUnit[]> = {
   GSB: ["cum", "sqm"],
   WMM: ["cum", "sqm"],
   BT: ["sqm"],
+  MSS: ["sqm"],
+  PMC: ["sqm"],
+  "Seal Coat": ["sqm"],
   DBM: ["cum", "tonne", "sqm"],
   BC: ["cum", "tonne", "sqm"],
   "Prime Coat": ["sqm"],
@@ -413,6 +419,9 @@ const aggSieve: TestDefinition = {
   description: "Gradation of coarse/fine aggregate. Pick the specification section — PMGSY (MoRD Rural Roads) or MoRTH — then the material preset (GSB / gravel / soil-aggregate / WBM / WMM / BM / MSS / BC / DBM / SDBC / screening / seal coat). Sieve sizes and the passing envelope auto-fill, with per-sieve pass/fail. Envelopes per the published specification tables — verify against the project specification before acceptance.",
   frequency: [
     { qty: 500, unit: "cum", workItem: "WMM" },
+    { qty: 1000, unit: "sqm", workItem: "MSS", note: "QCR — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "PMC", note: "QCR BL-8 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "Seal Coat", note: "QCR — edit as per project QAP" },
   ],
   gradationPresets: GRADATION_PRESETS,
   fields: [

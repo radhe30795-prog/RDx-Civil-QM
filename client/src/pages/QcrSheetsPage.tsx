@@ -43,6 +43,9 @@ export default function QcrSheetsPage() {
   const [wmmArea, setWmmArea] = useState("");
   const [btArea, setBtArea] = useState("");
   const [concQty, setConcQty] = useState("");
+  const [mssArea, setMssArea] = useState("");
+  const [pmcArea, setPmcArea] = useState("");
+  const [sealArea, setSealArea] = useState("");
   const [generated, setGenerated] = useState(false);
   const [mode, setMode] = useState<"blank" | "demo">("blank");
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
@@ -58,6 +61,9 @@ export default function QcrSheetsPage() {
       : w === "WMM" ? (u === "sqm" ? parseFloat(wmmArea) || 0 : parseFloat(wmmQty) || 0)
       : w === "BT" ? parseFloat(btArea) || 0
       : w === "Concrete" ? parseFloat(concQty) || 0
+      : w === "MSS" ? parseFloat(mssArea) || 0
+      : w === "PMC" ? parseFloat(pmcArea) || 0
+      : w === "Seal Coat" ? parseFloat(sealArea) || 0
       : u === "sqm" ? parseFloat(gsbArea) || 0 : parseFloat(gsbQty) || 0;
     const adjust = (workItem: string, rows: PlannerRow[]) =>
       rows.map((r) => {
@@ -74,6 +80,9 @@ export default function QcrSheetsPage() {
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmArea) || 0, "sqm")) },
       { workItem: "BT", rows: adjust("BT", getPlannerRows("BT", parseFloat(btArea) || 0, "sqm")) },
       { workItem: "Concrete", rows: adjust("Concrete", getPlannerRows("Concrete", parseFloat(concQty) || 0, "cum")) },
+      { workItem: "MSS", rows: adjust("MSS", getPlannerRows("MSS", parseFloat(mssArea) || 0, "sqm")) },
+      { workItem: "PMC", rows: adjust("PMC", getPlannerRows("PMC", parseFloat(pmcArea) || 0, "sqm")) },
+      { workItem: "Seal Coat", rows: adjust("Seal Coat", getPlannerRows("Seal Coat", parseFloat(sealArea) || 0, "sqm")) },
     ];
     const out: Sheet[] = [];
     const counters: Record<string, number> = {};
@@ -94,7 +103,7 @@ export default function QcrSheetsPage() {
       }
     }
     return out;
-  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, freqOverride]);
+  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, mssArea, pmcArea, sealArea, freqOverride]);
 
   const summary = useMemo(() => {
     const m = new Map<string, { row: PlannerRow; workItem: string; count: number }>();
@@ -163,6 +172,21 @@ export default function QcrSheetsPage() {
             <label className="qm-label">Concrete (cum)</label>
             <input type="number" className="qm-input" value={concQty}
               onChange={(e) => setConcQty(e.target.value)} placeholder="Cube sets" />
+          </div>
+          <div>
+            <label className="qm-label">MSS area (sqm)</label>
+            <input type="number" className="qm-input" value={mssArea}
+              onChange={(e) => setMssArea(e.target.value)} placeholder="Gradation" />
+          </div>
+          <div>
+            <label className="qm-label">PMC area (sqm)</label>
+            <input type="number" className="qm-input" value={pmcArea}
+              onChange={(e) => setPmcArea(e.target.value)} placeholder="Premix carpet" />
+          </div>
+          <div>
+            <label className="qm-label">Seal Coat area (sqm)</label>
+            <input type="number" className="qm-input" value={sealArea}
+              onChange={(e) => setSealArea(e.target.value)} placeholder="Gradation" />
           </div>
           <div>
             <label className="qm-label">GSB area (sqm)</label>
@@ -300,9 +324,16 @@ export default function QcrSheetsPage() {
             const def = getTestDef(s.row.code);
             if (!def) return null;
             let inputs = mode === "demo" ? demoInputs(s.row.code, s.index) : null;
-            if (inputs && s.workItem === "WMM" && s.row.code === "AGG-SIEVE") {
-              const wmm = presetsForSection("MoRTH").find((x) => x.id === "wmm");
-              if (wmm) inputs = demoSieveInputsForPreset(wmm, s.index);
+            const presetId =
+              s.workItem === "WMM" ? "wmm"
+              : s.workItem === "MSS" ? "pmgsy-mss-a"
+              : s.workItem === "PMC" ? "pmgsy-ogpc"
+              : s.workItem === "Seal Coat" ? "pmgsy-seal-a"
+              : null;
+            if (inputs && presetId && s.row.code === "AGG-SIEVE") {
+              const pr = [...presetsForSection("PMGSY"), ...presetsForSection("MoRTH")]
+                .find((x) => x.id === presetId);
+              if (pr) inputs = demoSieveInputsForPreset(pr, s.index);
             }
             return (
               <div key={i} className={i === Math.min(current, sheets.length - 1) ? "" : "hidden print:block"}>
@@ -317,8 +348,9 @@ export default function QcrSheetsPage() {
                 demoIndex={mode === "demo" ? s.index : undefined}
                 watermark={mode === "demo"}
                 presetLabel={
-                  s.workItem === "WMM" && s.row.code === "AGG-SIEVE"
-                    ? "WMM — MoRTH Table 400-11"
+                  s.row.code === "AGG-SIEVE" && presetId
+                    ? [...presetsForSection("PMGSY"), ...presetsForSection("MoRTH")]
+                        .find((x) => x.id === presetId)?.label
                     : undefined
                 }
                 registerLabel={
