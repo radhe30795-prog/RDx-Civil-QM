@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS `inspection_checks` (
 	`measuredValue` varchar(60),
 	`unit` varchar(20),
 	`remarks` text,
-	`photos` json NOT NULL DEFAULT ('[]'),
+	`photos` json NOT NULL,
 	`checkedBy` varchar(120),
 	`createdAt` timestamp NOT NULL DEFAULT (now()),
 	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,

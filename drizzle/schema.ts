@@ -73,9 +73,9 @@ export const testEntries = mysqlTable("test_entries", {
   testedBy: varchar("testedBy", { length: 120 }),
   witnessBy: varchar("witnessBy", { length: 120 }),
   // Raw input values keyed by field key, e.g. { w1: "12.5", ... }
-  inputs: json("inputs").$type<Record<string, string>>().notNull().default({}),
+  inputs: json("inputs").$type<Record<string, string>>().notNull().$defaultFn(() => ({})),
   // Calculated results keyed by calc key, e.g. { pi: "8.2", status: "Pass" }
-  results: json("results").$type<Record<string, string | number>>().notNull().default({}),
+  results: json("results").$type<Record<string, string | number>>().notNull().$defaultFn(() => ({})),
   status: mysqlEnum("status", ["Pass", "Fail", "Pending", "Indicative"]).default("Pending").notNull(),
   remarks: text("remarks"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -124,7 +124,7 @@ export const inspectionChecks = mysqlTable("inspection_checks", {
   remarks: text("remarks"),
   // Photo data URLs (client-downscaled JPEGs, max 3 per check) — on-device
   // capture, stored with the check in the user's own database.
-  photos: json("photos").$type<string[]>().notNull().default([]),
+  photos: json("photos").$type<string[]>().notNull().$defaultFn(() => []),
   checkedBy: varchar("checkedBy", { length: 120 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -138,9 +138,9 @@ export const consumptionStatements = mysqlTable("consumption_statements", {
   userId: int("userId"),
   date: varchar("date", { length: 20 }).notNull(), // YYYY-MM-DD
   raBillNo: varchar("raBillNo", { length: 60 }).notNull(),
-  rows: json("rows").$type<Array<{ item: string; qty: number }>>().notNull().default([]),
-  norms: json("norms").$type<Record<string, any>>().notNull().default({}),
-  royaltyRates: json("royaltyRates").$type<Record<string, number>>().notNull().default({}),
+  rows: json("rows").$type<Array<{ item: string; qty: number }>>().notNull().$defaultFn(() => []),
+  norms: json("norms").$type<Record<string, any>>().notNull().$defaultFn(() => ({})),
+  royaltyRates: json("royaltyRates").$type<Record<string, number>>().notNull().$defaultFn(() => ({})),
   remarks: text("remarks"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
