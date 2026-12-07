@@ -17,9 +17,10 @@ export const STMT_ITEMS: StmtItem[] = [
   "PMC", "DBM", "BC", "Pot Holes", "Filter Media",
 ];
 
-export type MatCol = "metal" | "moorum" | "sand" | "ss1" | "rs1" | "vg30";
+export type MatCol = "cement" | "metal" | "moorum" | "sand" | "ss1" | "rs1" | "vg30";
 
 export const MAT_COLUMNS: { key: MatCol; label: string; unit: string }[] = [
+  { key: "cement", label: "Cement", unit: "MT" },
   { key: "metal", label: "Metal", unit: "cum" },
   { key: "moorum", label: "Moorum", unit: "cum" },
   { key: "sand", label: "Sand/Dust", unit: "cum" },
@@ -36,10 +37,10 @@ export interface StmtNorm {
 }
 
 export const DEFAULT_NORMS: Record<StmtItem, StmtNorm> = {
-  "M-10": { item: "M-10", unit: "cum", ratios: { metal: 0.89, sand: 0.445 } },
-  "M-15": { item: "M-15", unit: "cum", ratios: { metal: 0.89, sand: 0.445 } },
-  "M-25": { item: "M-25", unit: "cum", ratios: { metal: 0.89, sand: 0.445 } },
-  "M-30": { item: "M-30", unit: "cum", ratios: { metal: 0.89, sand: 0.445 } },
+  "M-10": { item: "M-10", unit: "cum", ratios: { cement: 0.22, metal: 0.89, sand: 0.445 } }, // ~4.4 bags/cum
+  "M-15": { item: "M-15", unit: "cum", ratios: { cement: 0.32, metal: 0.89, sand: 0.445 } }, // ~6.4 bags/cum
+  "M-25": { item: "M-25", unit: "cum", ratios: { cement: 0.40, metal: 0.89, sand: 0.445 } }, // ~8 bags/cum, as per mix design
+  "M-30": { item: "M-30", unit: "cum", ratios: { cement: 0.45, metal: 0.89, sand: 0.445 } }, // ~9 bags/cum, as per mix design
   "Back Filling": { item: "Back Filling", unit: "cum", ratios: { moorum: 1.0 } },
   WMM: { item: "WMM", unit: "cum", ratios: { metal: 1.0 } },
   GSB: { item: "GSB", unit: "cum", ratios: { metal: 1.0 } },
@@ -72,10 +73,10 @@ export function computeStatement(
   norms: Record<StmtItem, StmtNorm>
 ): { rows: StmtRowResult[]; totals: Record<MatCol, number> } {
   const out: StmtRowResult[] = [];
-  const totals: Record<MatCol, number> = { metal: 0, moorum: 0, sand: 0, ss1: 0, rs1: 0, vg30: 0 };
+  const totals: Record<MatCol, number> = { cement: 0, metal: 0, moorum: 0, sand: 0, ss1: 0, rs1: 0, vg30: 0 };
   for (const r of rows) {
     const norm = norms[r.item];
-    const vals: Record<MatCol, number> = { metal: 0, moorum: 0, sand: 0, ss1: 0, rs1: 0, vg30: 0 };
+    const vals: Record<MatCol, number> = { cement: 0, metal: 0, moorum: 0, sand: 0, ss1: 0, rs1: 0, vg30: 0 };
     if (norm && r.qty > 0) {
       (Object.keys(norm.ratios) as MatCol[]).forEach((m) => {
         const v = r2(r.qty * (norm.ratios[m] || 0));
@@ -129,7 +130,7 @@ export function loadNorms(): Record<StmtItem, StmtNorm> {
     const merged = structuredClone(DEFAULT_NORMS) as Record<StmtItem, StmtNorm>;
     for (const k of Object.keys(parsed) as StmtItem[]) {
       if (merged[k] && parsed[k]) {
-        merged[k] = { ...merged[k], unit: parsed[k].unit || merged[k].unit, ratios: { ...parsed[k].ratios } };
+        merged[k] = { ...merged[k], unit: parsed[k].unit || merged[k].unit, ratios: { ...merged[k].ratios, ...parsed[k].ratios } };
       }
     }
     return merged;
