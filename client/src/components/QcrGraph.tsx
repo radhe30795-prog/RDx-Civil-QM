@@ -1,0 +1,112 @@
+import type { ReactNode } from "react";
+
+/** Simple print-safe SVG line graph with axes, grid and point markers. */
+export interface GraphPoint { x: number; y: number }
+export interface GraphProps {
+  title: string;
+  xLabel: string;
+  yLabel: string;
+  points: GraphPoint[];
+  /** optional second series (e.g. envelope limits) drawn dashed */
+  upper?: GraphPoint[];
+  lower?: GraphPoint[];
+  logX?: boolean;
+  markerX?: number;
+  markerY?: number;
+  markerLabel?: string;
+  xTicks?: number[];
+  yMin?: number;
+  yMax?: number;
+}
+
+export function QcrGraph(p: GraphProps) {
+  const W = 640, H = 340, L = 64, R = 16, T = 28, B = 48;
+  const all = [...p.points, ...(p.upper || []), ...(p.lower || [])];
+  if (all.length === 0) return null;
+  const xs = all.map((q) => q.x), ys = all.map((q) => q.y);
+  let xMin = Math.min(...xs), xMax = Math.max(...xs);
+  let yMin = p.yMin ?? Math.min(...ys), yMax = p.yMax ?? Math.max(...ys);
+  if (xMin === xMax) { xMin -= 1; xMax += 1; }
+  if (yMin === yMax) { yMin -= 1; yMax += 1; }
+  const yPad = (yMax - yMin) * 0.12;
+  if (p.yMin === undefined) yMin -= yPad;
+  if (p.yMax === undefined) yMax += yPad;
+  if (!p.logX) { const xPad = (xMax - xMin) * 0.06; xMin -= xPad; xMax += xPad; }
+
+  const sx = (x: number) => {
+    const t = p.logX
+      ? (Math.log10(x) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))
+      : (x - xMin) / (xMax - xMin);
+    return L + t * (W - L - R);
+  };
+  const sy = (y: number) => H - B - ((y - yMin) / (yMax - yMin)) * (H - T - B);
+  const line = (pts: GraphPoint[]) =>
+    pts.map((q, i) => `${i === 0 ? "M" : "L"}${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(" ");
+
+  const yTicks = Array.from({ length: 6 }, (_, i) => yMin + ((yMax - yMin) * i) / 5);
+  const xTicks = p.xTicks ?? Array.from({ length: 6 }, (_, i) => xMin + ((xMax - xMin) * i) / 5);
+  const fmt = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2));
+
+  return (
+    <div className="mt-3">
+      <p className="text-center text-xs font-bold text-slate-700">{p.title}</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full border border-slate-300 bg-white">
+        {yTicks.map((t, i) => (
+          <g key={i}>
+            <line x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} stroke="#e2e8f0" strokeWidth="1" />
+            <text x={L - 6} y={sy(t) + 4} textAnchor="end" fontSize="11" fill="#475569">{fmt(t)}</text>
+          </g>
+        ))}
+        {xTicks.map((t, i) => (
+          <g key={i}>
+            <line x1={sx(t)} x2={sx(t)} y1={T} y2={H - B} stroke="#f1f5f9" strokeWidth="1" />
+            <text x={sx(t)} y={H - B + 16} textAnchor="middle" fontSize="11" fill="#475569">{fmt(t)}</text>
+          </g>
+        ))}
+        <line x1={L} x2={L} y1={T} y2={H - B} stroke="#334155" strokeWidth="1.5" />
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#334155" strokeWidth="1.5" />
+        {p.upper && <path d={line(p.upper)} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />}
+        {p.lower && <path d={line(p.lower)} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />}
+        {p.markerX !== undefined && (
+          <line x1={sx(p.markerX)} x2={sx(p.markerX)} y1={T} y2={H - B} stroke="#b45309" strokeWidth="1.2" strokeDasharray="4 3" />
+        )}
+        {p.markerY !== undefined && (
+          <line x1={L} x2={W - R} y1={sy(p.markerY)} y2={sy(p.markerY)} stroke="#b45309" strokeWidth="1.2" strokeDasharray="4 3" />
+        )}
+        <path d={line(p.points)} fill="none" stroke="#1e3a5f" strokeWidth="2.2" />
+        {p.points.map((q, i) => (
+          <circle key={i} cx={sx(q.x)} cy={sy(q.y)} r="4" fill="#fff" stroke="#1e3a5f" strokeWidth="2" />
+        ))}
+        {p.markerLabel && p.markerX !== undefined && p.markerY !== undefined && (
+          <text x={sx(p.markerX) + 8} y={sy(p.markerY) - 8} fontSize="12" fontWeight="bold" fill="#92400e">
+            {p.markerLabel}
+          </text>
+        )}
+        <text x={(L + W - R) / 2} y={H - 8} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#334155">
+          {p.xLabel}
+        </text>
+        <text
+          x={16} y={(T + H - B) / 2} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#334155"
+          transform={`rotate(-90 16 ${(T + H - B) / 2})`}
+        >
+          {p.yLabel}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+export function QcrTable({ head, children }: { head: ReactNode; children: ReactNode }) {
+  return (
+    <table className="w-full text-xs border border-slate-400 mt-2">
+      <thead>
+        <tr className="bg-slate-50">{head}</tr>
+      </thead>
+      <tbody>{children}</tbody>
+    </table>
+  );
+}
+
+export const th = "border border-slate-400 px-1.5 py-1 text-center font-semibold";
+export const td = "border border-slate-400 px-1.5 py-1.5";
+export const tdc = "border border-slate-400 px-1.5 py-1.5 text-center font-mono";

@@ -83,3 +83,45 @@ export function demoSieveInputs(index: number): Record<string, string> | null {
   });
   return out;
 }
+
+/** Demo LL determination: 4 containers, moisture falls as blows rise (flow curve). */
+export function demoLlContainers(index: number) {
+  // Match the LL that demoInputs/computeTest reports for this sheet.
+  const inp = demoInputs("SOIL-LL", index)!;
+  const w = ((parseFloat(inp.c_wet) - parseFloat(inp.c_dry)) /
+    (parseFloat(inp.c_dry) - parseFloat(inp.c_wt))) * 100;
+  const ll = w * Math.pow(parseFloat(inp.blows) / 25, 0.121);
+  return [15, 20, 28, 35].map((blows, i) => {
+    const moisture = ll * Math.pow(25 / blows, 0.121);
+    const cWt = 18 + i * 2, drySoil = 28 + i * 3;
+    const cDry = cWt + drySoil;
+    const cWet = cDry + (drySoil * moisture) / 100;
+    return { blows, moisture, cWt, cDry: round2(cDry), cWet: round2(cWet), drySoil };
+  });
+}
+
+/** Demo PL determination: 3 containers. */
+export function demoPlContainers(index: number) {
+  const pl = 22 + ((index % 3) - 1) * 0.6;
+  return [0, 1, 2].map((i) => {
+    const moisture = pl + (i - 1) * 0.4;
+    const cWt = 14 + i * 2, drySoil = 18 + i * 2;
+    const cDry = cWt + drySoil;
+    const cWet = cDry + (drySoil * moisture) / 100;
+    return { moisture, cWt, cDry: round2(cDry), cWet: round2(cWet), drySoil };
+  });
+}
+
+/** Demo CBR load–penetration series (kg) through the 2.5/5.0 mm loads. */
+export function demoCbrSeries(index: number) {
+  const inp = demoInputs("SOIL-CBR", index)!;
+  const l25 = parseFloat(inp.load_25), l50 = parseFloat(inp.load_50);
+  const shape: [number, number][] = [
+    [0, 0], [0.5, 0.34], [1.0, 0.55], [1.5, 0.72], [2.0, 0.87], [2.5, 1],
+    [3.0, 1.08], [4.0, 1.24], [5.0, l50 / l25], [7.5, (l50 / l25) * 1.22],
+    [10.0, (l50 / l25) * 1.38], [12.5, (l50 / l25) * 1.5],
+  ];
+  return shape.map(([pen, f]) => ({ pen, load: Math.round(l25 * f) }));
+}
+
+function round2(v: number) { return Math.round(v * 100) / 100; }
