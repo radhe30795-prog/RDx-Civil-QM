@@ -41,6 +41,8 @@ export default function QcrSheetsPage() {
   const [gsbArea, setGsbArea] = useState("");
   const [wmmQty, setWmmQty] = useState("");
   const [wmmArea, setWmmArea] = useState("");
+  const [btArea, setBtArea] = useState("");
+  const [concQty, setConcQty] = useState("");
   const [generated, setGenerated] = useState(false);
   const [mode, setMode] = useState<"blank" | "demo">("blank");
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
@@ -54,6 +56,8 @@ export default function QcrSheetsPage() {
     const qtyOf = (w: string, u: string) =>
       w === "Earthwork" ? parseFloat(ewQty) || 0
       : w === "WMM" ? (u === "sqm" ? parseFloat(wmmArea) || 0 : parseFloat(wmmQty) || 0)
+      : w === "BT" ? parseFloat(btArea) || 0
+      : w === "Concrete" ? parseFloat(concQty) || 0
       : u === "sqm" ? parseFloat(gsbArea) || 0 : parseFloat(gsbQty) || 0;
     const adjust = (workItem: string, rows: PlannerRow[]) =>
       rows.map((r) => {
@@ -68,6 +72,8 @@ export default function QcrSheetsPage() {
       { workItem: "GSB", rows: adjust("GSB", getPlannerRows("GSB", parseFloat(gsbArea) || 0, "sqm")) },
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmQty) || 0, "cum")) },
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmArea) || 0, "sqm")) },
+      { workItem: "BT", rows: adjust("BT", getPlannerRows("BT", parseFloat(btArea) || 0, "sqm")) },
+      { workItem: "Concrete", rows: adjust("Concrete", getPlannerRows("Concrete", parseFloat(concQty) || 0, "cum")) },
     ];
     const out: Sheet[] = [];
     const counters: Record<string, number> = {};
@@ -88,7 +94,7 @@ export default function QcrSheetsPage() {
       }
     }
     return out;
-  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, freqOverride]);
+  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, freqOverride]);
 
   const summary = useMemo(() => {
     const m = new Map<string, { row: PlannerRow; workItem: string; count: number }>();
@@ -147,6 +153,16 @@ export default function QcrSheetsPage() {
             <label className="qm-label">WMM area (sqm)</label>
             <input type="number" className="qm-input" value={wmmArea}
               onChange={(e) => setWmmArea(e.target.value)} placeholder="For FDD" />
+          </div>
+          <div>
+            <label className="qm-label">BT area (sqm)</label>
+            <input type="number" className="qm-input" value={btArea}
+              onChange={(e) => setBtArea(e.target.value)} placeholder="Prime/Tack/Core" />
+          </div>
+          <div>
+            <label className="qm-label">Concrete (cum)</label>
+            <input type="number" className="qm-input" value={concQty}
+              onChange={(e) => setConcQty(e.target.value)} placeholder="Cube sets" />
           </div>
           <div>
             <label className="qm-label">GSB area (sqm)</label>

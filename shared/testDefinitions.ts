@@ -60,6 +60,7 @@ export type WorkItem =
   | "Earthwork"
   | "GSB"
   | "WMM"
+  | "BT"
   | "DBM"
   | "BC"
   | "Prime Coat"
@@ -70,7 +71,7 @@ export type WorkItem =
   | "Bitumen";
 
 export const WORK_ITEMS: WorkItem[] = [
-  "Earthwork", "GSB", "WMM", "DBM", "BC",
+  "Earthwork", "GSB", "WMM", "BT", "DBM", "BC",
   "Prime Coat", "Tack Coat", "Concrete", "Steel", "Cement", "Bitumen",
 ];
 
@@ -80,6 +81,7 @@ export const WORK_ITEM_UNITS: Record<WorkItem, FrequencyUnit[]> = {
   Earthwork: ["cum", "sqm"],
   GSB: ["cum", "sqm"],
   WMM: ["cum", "sqm"],
+  BT: ["sqm"],
   DBM: ["cum", "tonne", "sqm"],
   BC: ["cum", "tonne", "sqm"],
   "Prime Coat": ["sqm"],
@@ -404,7 +406,7 @@ const soilFSI: TestDefinition = {
 
 const aggSieve: TestDefinition = {
   code: "AGG-SIEVE",
-  qcrForms: ["SB-1", "GB-2"],
+  qcrForms: ["SB-1", "GB-2", "BL-8"],
   name: "Sieve Analysis",
   category: "Aggregate",
   isCode: "IS 2386 (Part 1)",
@@ -835,6 +837,7 @@ const mixCore: TestDefinition = {
   frequency: [
     { qty: 500, unit: "sqm", workItem: "DBM" },
     { qty: 500, unit: "sqm", workItem: "BC" },
+    { qty: 500, unit: "sqm", workItem: "BT" },
   ],
 };
 
@@ -1395,6 +1398,7 @@ const bitPrime: TestDefinition = {
   category: "Bitumen",
   isCode: "MoRTH 502",
   description: "Tray test — binder collected over a known area.",
+  frequency: [{ qty: 1000, unit: "sqm", workItem: "BT", note: "QCR — edit as per project QAP" }],
   fields: [
     sel("binder", "Binder type", ["MC-30", "SS-1"], "MC-30"),
     n("area", "Tray area", "sqm"),
@@ -1416,6 +1420,7 @@ const bitTack: TestDefinition = {
   category: "Bitumen",
   isCode: "MoRTH 503",
   description: "Tray test — binder collected over a known area.",
+  frequency: [{ qty: 1000, unit: "sqm", workItem: "BT", note: "QCR — edit as per project QAP" }],
   fields: [
     sel("surface", "Surface type", ["Primed granular base", "Bituminous surface"], "Primed granular base"),
     n("area", "Tray area", "sqm"),

@@ -26,6 +26,11 @@ const BASE: Record<string, Record<string, number | string>> = {
   "AGG-FI": { w1: 5000, w2: 850 },
   "AGG-EI": { w1: 5000, w2: 700 },
   "AGG-WA": { w1: 2000, w2: 2030 },
+  "BIT-PRIME": { binder: "MC-30", area: 0.5, wt: 0.375 },
+  "BIT-TACK": { surface: "Primed granular base", area: 0.5, wt: 0.125 },
+  "MIX-CORE": { w_air: 1180, w_water: 695, gmm_lab: 2.45 },
+  "MIX-BINDER": { jmf_bc: 4.5, w_mix: 1200, w_agg: 1142, f_before: 12.5, f_after: 16.5 },
+  "CONC-CUBE": { grade: "M25", age: "28 days", load1: 620, load2: 605, load3: 635 },
 };
 
 /** Small deterministic variation per sheet so demo sheets are not identical. */
@@ -43,7 +48,7 @@ export function demoInputs(code: string, index: number): Record<string, string> 
     if (typeof v === "number") {
       // Keep reference values (container/mould/cutter weights, design) fixed;
       // jitter only measured readings.
-      const fixed = ["c_wt", "p_wt", "mould_vol", "mould_wt", "cutter_vol", "cutter_wt", "design", "sand_cone", "sand_bd", "mdd_in", "omc", "wt_total", "blows", "moist", "d1", "d2", "d3", "d4", "d5"];
+      const fixed = ["c_wt", "p_wt", "mould_vol", "mould_wt", "cutter_vol", "cutter_wt", "design", "sand_cone", "sand_bd", "mdd_in", "omc", "wt_total", "blows", "moist", "area", "jmf_bc", "gmm_lab", "d1", "d2", "d3", "d4", "d5"];
       out[k] = String(fixed.includes(k) ? v : Math.round(v * j * 100) / 100);
     } else {
       out[k] = v;
