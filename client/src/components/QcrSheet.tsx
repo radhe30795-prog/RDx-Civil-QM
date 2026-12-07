@@ -187,7 +187,7 @@ function ProctorBody({ inputs, result }: QcrSheetProps) {
         &nbsp;&nbsp; Optimum Moisture Content (OMC) = <b>{result?.formatted.omc ?? "………"}</b> %
       </p>
       {pts.length > 1 && (
-        <QcrGraph
+        <QcrGraph smooth
           title="Compaction Curve"
           xLabel="Moisture Content (%)"
           yLabel="Dry Density (gm/cc)"
@@ -243,7 +243,7 @@ function CbrBody({ inputs, result, demoIndex }: QcrSheetProps) {
         &nbsp;&nbsp; Adopted C.B.R. = <b>{result?.formatted.cbr ?? "………"}</b> %
       </p>
       {pts.length > 1 && (
-        <QcrGraph
+        <QcrGraph smooth
           title="Load – Penetration Curve"
           xLabel="Penetration (mm)"
           yLabel="Load (kg)"
@@ -294,7 +294,7 @@ function LlBody({ inputs, result, demoIndex }: QcrSheetProps) {
         Liquid Limit (LL) = <b>{result?.formatted.ll ?? "…………"}</b> per cent
       </p>
       {pts.length > 0 && (
-        <QcrGraph
+        <QcrGraph smooth
           title="Flow Curve"
           xLabel="Number of Blows (log scale)"
           yLabel="Moisture Content (%)"
@@ -393,7 +393,7 @@ function SieveBody({ inputs, result, presetLabel }: QcrSheetProps) {
         ))}
       </QcrTable>
       <p className="text-[11px] text-slate-500 mt-1">Prescribed limits: {preset.source}</p>
-      <QcrGraph
+      <QcrGraph smooth
         title={pts.length > 1
           ? "Gradation Curve (shaded band = prescribed limits)"
           : "Gradation Curve — plot % passing on log scale (shaded band = prescribed limits)"}

@@ -534,7 +534,7 @@ const aggFlakiness: TestDefinition = {
   isCode: "IS 2386 (Part 1)",
   description: "Shape test — flaky particles.",
   frequency: [
-    { qty: 250, unit: "cum", workItem: "GSB", note: "QCR SB-1: 2 tests per 500 cum" },
+    { qty: 250, unit: "cum", workItem: "GSB", note: "QCR GB-3 form — edit frequency as per project QAP" },
     { qty: 500, unit: "cum", workItem: "WMM" },
   ],
   fields: [

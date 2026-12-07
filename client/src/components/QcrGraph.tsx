@@ -15,6 +15,8 @@ export interface GraphProps {
   markerY?: number;
   markerLabel?: string;
   xTicks?: number[];
+  /** monotone smooth curve through points (gradation/compaction style) */
+  smooth?: boolean;
   yMin?: number;
   yMax?: number;
 }
@@ -40,8 +42,27 @@ export function QcrGraph(p: GraphProps) {
     return L + t * (W - L - R);
   };
   const sy = (y: number) => H - B - ((y - yMin) / (yMax - yMin)) * (H - T - B);
-  const line = (pts: GraphPoint[]) =>
-    pts.map((q, i) => `${i === 0 ? "M" : "L"}${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(" ");
+  const line = (pts: GraphPoint[]) => {
+    if (!p.smooth || pts.length < 3)
+      return pts.map((q, i) => `${i === 0 ? "M" : "L"}${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(" ");
+    // Fritsch-Carlson monotone cubic: smooth S-curve, never overshoots points.
+    const X = pts.map((q) => sx(q.x)), Y = pts.map((q) => sy(q.y));
+    const n = pts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) d[i] = (Y[i + 1] - Y[i]) / (X[i + 1] - X[i] || 1);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], t = a * a + b * b;
+      if (t > 9) { const k = 3 / Math.sqrt(t); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+    }
+    let path = `M${X[0].toFixed(1)},${Y[0].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = X[i + 1] - X[i];
+      path += ` C${(X[i] + h / 3).toFixed(1)},${(Y[i] + (m[i] * h) / 3).toFixed(1)} ${(X[i + 1] - h / 3).toFixed(1)},${(Y[i + 1] - (m[i + 1] * h) / 3).toFixed(1)} ${X[i + 1].toFixed(1)},${Y[i + 1].toFixed(1)}`;
+    }
+    return path;
+  };
 
   const yTicks = Array.from({ length: 6 }, (_, i) => yMin + ((yMax - yMin) * i) / 5);
   const xTicks = p.xTicks ?? Array.from({ length: 6 }, (_, i) => xMin + ((xMax - xMin) * i) / 5);

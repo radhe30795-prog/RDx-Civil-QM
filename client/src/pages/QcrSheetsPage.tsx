@@ -21,19 +21,36 @@ interface Sheet {
  * PMGSY QCR form number, so its sheets carry no Form No. and are
  * numbered WMM-<test code>/NN instead of borrowing SB/GB numbers.
  */
-/** Layer name printed on the sheet — the layer actually being tested. */
-function layerFor(workItem: string, formNo?: string): string {
-  if (formNo?.startsWith("EW")) return "Earthwork";
-  if (formNo?.startsWith("SB")) return "GSB";
-  if (formNo?.startsWith("GB")) return "Granular Base";
-  if (formNo?.startsWith("BL")) return "Bituminous";
-  return workItem;
+/**
+ * Layer name printed on the sheet — the layer actually being tested
+ * (user rule 2026-12-07), taken from the work item the quantity was
+ * entered under, never inferred from the form number: an MSS/PMC/Seal
+ * Coat gradation sheet must not print "GSB" just because the sieve
+ * test also has an SB-1 form, and a GSB flakiness sheet (GB-3 form)
+ * must still print "GSB".
+ */
+function layerFor(workItem: string): string {
+  return workItem === "BT" ? "Bituminous" : workItem;
 }
 
+/**
+ * QCR form for the work item: Earthwork → EW-*, GSB → SB-* (GB-* form
+ * kept where that is the test's only granular form, e.g. flakiness
+ * GB-3), bituminous work (BT/MSS/PMC/Seal Coat) → BL-*. WMM follows
+ * MoRTH and Concrete has no QCR Part-1 form, so those sheets carry
+ * no Form No. instead of borrowing another section's number or
+ * printing the internal test code as a form number.
+ */
 function formFor(workItem: string, row: PlannerRow): string | undefined {
-  if (workItem === "WMM") return undefined;
-  const prefix = workItem === "Earthwork" ? "EW" : "SB";
-  return row.qcrForms?.find((f) => f.startsWith(prefix)) || row.qcrForms?.[0] || row.code;
+  if (workItem === "WMM" || workItem === "Concrete") return undefined;
+  const prefix =
+    workItem === "Earthwork" ? "EW"
+    : workItem === "GSB" ? "SB"
+    : "BL";
+  return (
+    row.qcrForms?.find((f) => f.startsWith(prefix)) ||
+    (workItem === "GSB" ? row.qcrForms?.find((f) => f.startsWith("GB")) : undefined)
+  );
 }
 
 /**
@@ -100,7 +117,7 @@ export default function QcrSheetsPage() {
     for (const g of groups) {
       for (const row of g.rows) {
         const formNo = formFor(g.workItem, row);
-        const prefix = formNo || `WMM-${row.code}`;
+        const prefix = formNo || `${g.workItem}-${row.code}`;
         for (let i = 0; i < row.required; i++) {
           counters[prefix] = (counters[prefix] || 0) + 1;
           out.push({
@@ -366,7 +383,7 @@ export default function QcrSheetsPage() {
                 formNo={s.formNo}
                 road={projectName}
                 sampleNo={mode === "demo" ? `DEMO-${s.sampleNo}` : s.sampleNo}
-                layer={layerFor(s.workItem, s.formNo)}
+                layer={layerFor(s.workItem)}
                 inputs={inputs}
                 result={inputs ? computeTest(def, inputs) : null}
                 demoIndex={mode === "demo" ? s.index : undefined}
