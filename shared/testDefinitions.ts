@@ -378,6 +378,10 @@ const soilCoreCutter: TestDefinition = {
   category: "Soil",
   isCode: "IS 2720 (Part 29)",
   description: "In-situ dry density by core cutter; degree of compaction vs MDD.",
+  frequency: [
+    { qty: 1000, unit: "sqm", workItem: "Earthwork", note: "QCR EW-8 - edit as per project QAP" },
+    { qty: 500, unit: "sqm", workItem: "GSB", note: "Edit as per project QAP" },
+  ],
   fields: [
     n("mdd_in", "Lab MDD (from Proctor)", "g/cc"),
     n("cutter_vol", "Volume of core cutter", "cc"),

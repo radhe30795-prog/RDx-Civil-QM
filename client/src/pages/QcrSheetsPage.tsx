@@ -64,6 +64,7 @@ export default function QcrSheetsPage() {
   const [projectId, setProjectId] = useState("");
   const [road, setRoad] = useState("");
   const [ewQty, setEwQty] = useState("");
+  const [ewArea, setEwArea] = useState("");
   const [gsbQty, setGsbQty] = useState("");
   const [gsbGrade, setGsbGrade] = useState("pmgsy-gsb2");
   const [gsbArea, setGsbArea] = useState("");
@@ -85,7 +86,7 @@ export default function QcrSheetsPage() {
   const sheets = useMemo<Sheet[]>(() => {
     if (!generated) return [];
     const qtyOf = (w: string, u: string) =>
-      w === "Earthwork" ? parseFloat(ewQty) || 0
+      w === "Earthwork" ? (u === "sqm" ? parseFloat(ewArea) || 0 : parseFloat(ewQty) || 0)
       : w === "WMM" ? (u === "sqm" ? parseFloat(wmmArea) || 0 : parseFloat(wmmQty) || 0)
       : w === "BT" ? parseFloat(btArea) || 0
       : w === "Concrete" ? parseFloat(concQty) || 0
@@ -102,6 +103,7 @@ export default function QcrSheetsPage() {
       }).filter((r) => r.required > 0);
     const groups: { workItem: string; rows: PlannerRow[] }[] = [
       { workItem: "Earthwork", rows: adjust("Earthwork", getPlannerRows("Earthwork", parseFloat(ewQty) || 0, "cum")) },
+      { workItem: "Earthwork", rows: adjust("Earthwork", getPlannerRows("Earthwork", parseFloat(ewArea) || 0, "sqm")) },
       { workItem: "GSB", rows: adjust("GSB", getPlannerRows("GSB", parseFloat(gsbQty) || 0, "cum")) },
       { workItem: "GSB", rows: adjust("GSB", getPlannerRows("GSB", parseFloat(gsbArea) || 0, "sqm")) },
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmQty) || 0, "cum")) },
@@ -131,7 +133,7 @@ export default function QcrSheetsPage() {
       }
     }
     return out;
-  }, [generated, ewQty, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, mssArea, pmcArea, sealArea, freqOverride]);
+  }, [generated, ewQty, ewArea, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, mssArea, pmcArea, sealArea, freqOverride]);
 
   const summary = useMemo(() => {
     const m = new Map<string, { row: PlannerRow; workItem: string; count: number }>();
@@ -180,6 +182,8 @@ export default function QcrSheetsPage() {
             <label className="qm-label">Earthwork (cum)</label>
             <input type="number" className="qm-input" value={ewQty}
               onChange={(e) => setEwQty(e.target.value)} placeholder="e.g. 12000" />
+            <input type="number" className="qm-input mt-1" value={ewArea}
+              onChange={(e) => setEwArea(e.target.value)} placeholder="Area sqm — Compaction FDD" />
           </div>
           <div>
             <label className="qm-label">GSB (cum)</label>
