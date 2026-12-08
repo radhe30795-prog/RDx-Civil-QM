@@ -232,6 +232,9 @@ const soilPLPI: TestDefinition = {
 };
 
 const proctorFields = (prefix: string): TestField[] => [
+  n("oversize_pct", "Oversize material retained (% by wt, 0 if none)", "%", false),
+  n("oversize_moist", "Moisture of oversize material", "%", false),
+  n("oversize_gs", "Specific gravity of oversize material", "", false),
   n("mould_vol", "Volume of mould", "cc"),
   n("mould_wt", "Weight of mould", "g"),
   ...[1, 2, 3, 4, 5].flatMap(i => [
@@ -281,13 +284,37 @@ const proctorCalcs = (): TestCalc[] => {
       return best > 0 ? bestW : null;
     },
   });
+  calcs.push({
+    key: "corr_mdd",
+    label: "Corrected MDD (oversize correction)",
+    unit: "g/cc",
+    decimals: 3,
+    formula: (g) => {
+      const pc = g.num("oversize_pct"), mdd = g.num("mdd"), gs = g.num("oversize_gs");
+      if (!(mdd > 0)) return null;
+      if (!(pc > 0) || !(gs > 0)) return mdd;
+      return 100 / ((100 - pc) / mdd + pc / gs);
+    },
+  });
+  calcs.push({
+    key: "corr_omc",
+    label: "Corrected OMC (corrected moisture content)",
+    unit: "%",
+    decimals: 2,
+    formula: (g) => {
+      const pc = g.num("oversize_pct"), omc = g.num("omc");
+      if (!(omc > 0)) return null;
+      if (!(pc > 0)) return omc;
+      return (omc * (100 - pc) + g.num("oversize_moist") * pc) / 100;
+    },
+  });
   return calcs;
 };
 
 const soilStdProctor: TestDefinition = {
   code: "SOIL-SP",
   qcrForms: ["EW-4", "SB-4"],
-  name: "Standard Proctor (MDD/OMC)",
+  name: "Compaction — Standard Proctor (MDD/OMC)",
   category: "Soil",
   isCode: "IS 2720 (Part 7)",
   description: "Light compaction — 5-point moisture-density curve.",
@@ -299,7 +326,7 @@ const soilStdProctor: TestDefinition = {
 
 const soilModProctor: TestDefinition = {
   code: "SOIL-MP",
-  name: "Modified Proctor (MDD/OMC)",
+  name: "Compaction — Modified Proctor (MDD/OMC)",
   category: "Soil",
   isCode: "IS 2720 (Part 8)",
   description: "Heavy compaction — 5-point moisture-density curve.",
@@ -311,7 +338,7 @@ const soilModProctor: TestDefinition = {
 const soilSandRepl: TestDefinition = {
   code: "SOIL-SR",
   qcrForms: ["EW-8", "SB-4"],
-  name: "Field Density — Sand Replacement",
+  name: "Compaction — Field Density (Sand Replacement)",
   category: "Soil",
   isCode: "IS 2720 (Part 28)",
   description: "In-situ dry density by sand replacement; degree of compaction vs MDD.",
@@ -327,13 +354,16 @@ const soilSandRepl: TestDefinition = {
     n("sand_cone", "Sand in cone (calibration)", "g"),
     n("sand_bd", "Bulk density of sand", "g/cc"),
     n("soil_wet", "Wet soil from hole", "g"),
-    n("moist", "Moisture content", "%"),
+    n("moist", "Moisture content (fine fraction)", "%"),
+    n("oversize_pct", "Oversize material in hole (% by wt, 0 if none)", "%", false),
+    n("oversize_moist", "Moisture of oversize material", "%", false),
   ],
   calcs: [
+    { key: "corr_moist", label: "Corrected moisture content", unit: "%", decimals: 2, formula: g => { const pc=g.num("oversize_pct"); const w=g.num("moist"); return pc>0 ? (w*(100-pc)+g.num("oversize_moist")*pc)/100 : w; } },
     { key: "sand_hole", label: "Sand in hole", unit: "g", decimals: 1, formula: g => g.num("sand_before")-g.num("sand_after")-g.num("sand_cone") },
     { key: "hole_vol", label: "Volume of hole", unit: "cc", decimals: 1, formula: g => { const bd=g.num("sand_bd"); const s=g.num("sand_hole"); return bd>0 ? s/bd : null; } },
     { key: "wet_d", label: "Wet density", unit: "g/cc", decimals: 3, formula: g => { const v=g.num("hole_vol"); return v>0 ? g.num("soil_wet")/v : null; } },
-    { key: "dry_d", label: "Field dry density", unit: "g/cc", decimals: 3, formula: g => { const w=g.num("wet_d"); return w>0 ? w/(1+g.num("moist")/100) : null; } },
+    { key: "dry_d", label: "Field dry density", unit: "g/cc", decimals: 3, formula: g => { const w=g.num("wet_d"); return w>0 ? w/(1+g.num("corr_moist")/100) : null; } },
     { key: "compaction", label: "Degree of compaction", unit: "%", decimals: 1, formula: g => { const m=g.num("mdd_in"); const d=g.num("dry_d"); return m>0 ? d/m*100 : null; } },
   ],
   limits: [
@@ -344,7 +374,7 @@ const soilSandRepl: TestDefinition = {
 const soilCoreCutter: TestDefinition = {
   code: "SOIL-CC",
   qcrForms: ["EW-8"],
-  name: "Field Density — Core Cutter",
+  name: "Compaction — Field Density (Core Cutter)",
   category: "Soil",
   isCode: "IS 2720 (Part 29)",
   description: "In-situ dry density by core cutter; degree of compaction vs MDD.",
@@ -353,11 +383,14 @@ const soilCoreCutter: TestDefinition = {
     n("cutter_vol", "Volume of core cutter", "cc"),
     n("cutter_soil", "Cutter + wet soil", "g"),
     n("cutter_wt", "Weight of cutter", "g"),
-    n("moist", "Moisture content", "%"),
+    n("moist", "Moisture content (fine fraction)", "%"),
+    n("oversize_pct", "Oversize material (% by wt, 0 if none)", "%", false),
+    n("oversize_moist", "Moisture of oversize material", "%", false),
   ],
   calcs: [
+    { key: "corr_moist", label: "Corrected moisture content", unit: "%", decimals: 2, formula: g => { const pc=g.num("oversize_pct"); const w=g.num("moist"); return pc>0 ? (w*(100-pc)+g.num("oversize_moist")*pc)/100 : w; } },
     { key: "wet_d", label: "Wet density", unit: "g/cc", decimals: 3, formula: g => { const v=g.num("cutter_vol"); return v>0 ? (g.num("cutter_soil")-g.num("cutter_wt"))/v : null; } },
-    { key: "dry_d", label: "Field dry density", unit: "g/cc", decimals: 3, formula: g => { const w=g.num("wet_d"); return w>0 ? w/(1+g.num("moist")/100) : null; } },
+    { key: "dry_d", label: "Field dry density", unit: "g/cc", decimals: 3, formula: g => { const w=g.num("wet_d"); return w>0 ? w/(1+g.num("corr_moist")/100) : null; } },
     { key: "compaction", label: "Degree of compaction", unit: "%", decimals: 1, formula: g => { const m=g.num("mdd_in"); const d=g.num("dry_d"); return m>0 ? d/m*100 : null; } },
   ],
   limits: [
