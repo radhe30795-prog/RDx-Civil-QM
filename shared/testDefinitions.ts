@@ -151,6 +151,40 @@ const sel = (key: string, label: string, options: string[], def?: string): TestF
   defaultValue: def,
 });
 
+// Field moisture basis: a rapid moisture meter reads moisture on the
+// WET mass (W7 in the lab book); corrected moisture (W8) converts it to
+// the dry-mass basis used for dry density: W8 = W7/(100-W7)*100.
+// Oven-dry moisture is already on the dry-mass basis, so no conversion.
+// Records saved before this field existed have no basis stored and keep
+// the old behaviour (treated as oven-dry) so their results do not change.
+export const MOIST_BASIS_METER = "Moisture meter reading (W7)";
+export const MOIST_BASIS_OVEN = "Oven-dry moisture content";
+const moistBasisField = (): TestField => ({
+  ...sel("moist_basis", "Field moisture measured by", [MOIST_BASIS_METER, MOIST_BASIS_OVEN], MOIST_BASIS_METER),
+  // not required: legacy records have no basis stored (see above)
+  required: false,
+});
+
+/** Corrected moisture (W8): meter conversion first, then the optional
+ *  oversize weighting (oversize % by dry weight) if entered. */
+const correctedFieldMoisture = (g: CalcGetter): number | null => {
+  const w = g.num("moist");
+  if (!isFinite(w) || w < 0) return null;
+  let dryBasis = w;
+  if (g.str("moist_basis") === MOIST_BASIS_METER) {
+    if (w >= 100) return null;
+    dryBasis = (w / (100 - w)) * 100;
+  }
+  const pc = g.num("oversize_pct");
+  if (isFinite(pc) && pc > 0) {
+    if (pc >= 100) return null;
+    const wo = g.num("oversize_moist");
+    if (!isFinite(wo)) return null;
+    return (dryBasis * (100 - pc) + wo * pc) / 100;
+  }
+  return dryBasis;
+};
+
 // ============================================================
 // SOIL
 // ============================================================
@@ -232,7 +266,7 @@ const soilPLPI: TestDefinition = {
 };
 
 const proctorFields = (prefix: string): TestField[] => [
-  n("oversize_pct", "Oversize material retained (% by wt, 0 if none)", "%", false),
+  n("oversize_pct", "Oversize material retained (% by dry wt, 0 if none)", "%", false),
   n("oversize_moist", "Moisture of oversize material", "%", false),
   n("oversize_gs", "Specific gravity of oversize material", "", false),
   n("mould_vol", "Volume of mould", "cc"),
@@ -298,7 +332,7 @@ const proctorCalcs = (): TestCalc[] => {
   });
   calcs.push({
     key: "corr_omc",
-    label: "Corrected OMC (corrected moisture content)",
+    label: "Corrected OMC (oversize correction)",
     unit: "%",
     decimals: 2,
     formula: (g) => {
@@ -354,12 +388,13 @@ const soilSandRepl: TestDefinition = {
     n("sand_cone", "Sand in cone (calibration)", "g"),
     n("sand_bd", "Bulk density of sand", "g/cc"),
     n("soil_wet", "Wet soil from hole", "g"),
-    n("moist", "Moisture content (fine fraction)", "%"),
-    n("oversize_pct", "Oversize material in hole (% by wt, 0 if none)", "%", false),
+    moistBasisField(),
+    n("moist", "Field moisture (W7)", "%"),
+    n("oversize_pct", "Oversize material in hole (% by dry wt, 0 if none)", "%", false),
     n("oversize_moist", "Moisture of oversize material", "%", false),
   ],
   calcs: [
-    { key: "corr_moist", label: "Corrected moisture content", unit: "%", decimals: 2, formula: g => { const pc=g.num("oversize_pct"); const w=g.num("moist"); return pc>0 ? (w*(100-pc)+g.num("oversize_moist")*pc)/100 : w; } },
+    { key: "corr_moist", label: "Corrected moisture content (W8)", unit: "%", decimals: 2, formula: correctedFieldMoisture },
     { key: "sand_hole", label: "Sand in hole", unit: "g", decimals: 1, formula: g => g.num("sand_before")-g.num("sand_after")-g.num("sand_cone") },
     { key: "hole_vol", label: "Volume of hole", unit: "cc", decimals: 1, formula: g => { const bd=g.num("sand_bd"); const s=g.num("sand_hole"); return bd>0 ? s/bd : null; } },
     { key: "wet_d", label: "Wet density", unit: "g/cc", decimals: 3, formula: g => { const v=g.num("hole_vol"); return v>0 ? g.num("soil_wet")/v : null; } },
@@ -387,12 +422,13 @@ const soilCoreCutter: TestDefinition = {
     n("cutter_vol", "Volume of core cutter", "cc"),
     n("cutter_soil", "Cutter + wet soil", "g"),
     n("cutter_wt", "Weight of cutter", "g"),
-    n("moist", "Moisture content (fine fraction)", "%"),
-    n("oversize_pct", "Oversize material (% by wt, 0 if none)", "%", false),
+    moistBasisField(),
+    n("moist", "Field moisture (W7)", "%"),
+    n("oversize_pct", "Oversize material (% by dry wt, 0 if none)", "%", false),
     n("oversize_moist", "Moisture of oversize material", "%", false),
   ],
   calcs: [
-    { key: "corr_moist", label: "Corrected moisture content", unit: "%", decimals: 2, formula: g => { const pc=g.num("oversize_pct"); const w=g.num("moist"); return pc>0 ? (w*(100-pc)+g.num("oversize_moist")*pc)/100 : w; } },
+    { key: "corr_moist", label: "Corrected moisture content (W8)", unit: "%", decimals: 2, formula: correctedFieldMoisture },
     { key: "wet_d", label: "Wet density", unit: "g/cc", decimals: 3, formula: g => { const v=g.num("cutter_vol"); return v>0 ? (g.num("cutter_soil")-g.num("cutter_wt"))/v : null; } },
     { key: "dry_d", label: "Field dry density", unit: "g/cc", decimals: 3, formula: g => { const w=g.num("wet_d"); return w>0 ? w/(1+g.num("corr_moist")/100) : null; } },
     { key: "compaction", label: "Degree of compaction", unit: "%", decimals: 1, formula: g => { const m=g.num("mdd_in"); const d=g.num("dry_d"); return m>0 ? d/m*100 : null; } },
