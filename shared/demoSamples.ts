@@ -11,16 +11,9 @@ const BASE: Record<string, Record<string, number | string>> = {
   "SOIL-GSA": { wt_total: 1000, r_475: 80, r_236: 120, r_118: 150, r_600: 180, r_300: 190, r_150: 140, r_075: 90 },
   "SOIL-LL": { blows: 25, c_wt: 20, c_dry: 50, c_wet: 62 },
   "SOIL-PLPI": { ll_in: 40, p_wt: 15, p_dry: 35, p_wet: 39.4 },
-  "SOIL-SP": {
-    mould_vol: 1000, mould_wt: 4200,
-    w1: 8, g1: 5900, w2: 10, g2: 6100, w3: 12, g3: 6250, w4: 14, g4: 6300, w5: 16, g5: 6280,
-  },
-  "SOIL-SR": { mdd_in: 1.84, sand_before: 8000, sand_after: 3500, sand_cone: 1500, sand_bd: 1.45, soil_wet: 4020, moist: 8 },
-  "SOIL-CC": { mdd_in: 1.84, cutter_vol: 1000, cutter_soil: 3830, cutter_wt: 1800, moist: 8 },
   "SOIL-CBR": { load_25: 180, load_50: 260 },
   "SOIL-FSI": { v_water: 18, v_kero: 15 },
   "SOIL-NMC": { c_wt: 20, c_dry: 120, c_wet: 132 },
-  "SOIL-MCC": { mc_field: 12.5, omc: 12 },
   "SOIL-THK": { layer: "GSB", design: 200, d1: 208, d2: 202, d3: 206, d4: 204, d5: 207 },
   "AGG-AIV": { w1: 3000, w2: 650 },
   "AGG-FI": { w1: 5000, w2: 850 },
@@ -38,8 +31,103 @@ function jitter(index: number): number {
   return 1 + (((index * 7) % 5) - 2) * 0.008;
 }
 
-export function demoInputs(code: string, index: number): Record<string, string> | null {
+/**
+ * Fixed lab reference for demo compaction sheets.
+ *
+ * On a real road MDD/OMC come from the approved Proctor test for that
+ * material and stay fixed — every field-density sheet is judged against
+ * the same pair. The demo therefore takes ONE reference pair (entered by
+ * the user from their approved Proctor result) and back-calculates the
+ * sample readings around it, instead of each sheet carrying its own
+ * unrelated MDD/OMC/moisture. The defaults are only a sample pair until
+ * the user enters their road's approved values.
+ */
+export interface DemoCompactionRef {
+  /** Lab MDD from approved Proctor, g/cc. */
+  mdd: number;
+  /** Lab OMC from approved Proctor, %. */
+  omc: number;
+}
+
+export const DEFAULT_DEMO_COMPACTION_REF: DemoCompactionRef = { mdd: 1.84, omc: 12 };
+
+export function validDemoCompactionRef(ref?: Partial<DemoCompactionRef> | null): DemoCompactionRef {
+  const mdd = Number(ref?.mdd);
+  const omc = Number(ref?.omc);
+  return {
+    mdd: mdd >= 1.2 && mdd <= 2.6 ? mdd : DEFAULT_DEMO_COMPACTION_REF.mdd,
+    omc: omc >= 2 && omc <= 30 ? omc : DEFAULT_DEMO_COMPACTION_REF.omc,
+  };
+}
+
+/** Per-sheet offsets so demo sheets differ, while MDD/OMC stay fixed. */
+const MOISTURE_OFFSETS = [-0.6, -0.3, 0, 0.3, 0.6];
+const COMPACTION_TARGETS = [98.2, 98.8, 99.1, 98.5, 98.9];
+
+function demoCompactionInputs(
+  code: string, index: number, ref: DemoCompactionRef
+): Record<string, string> | null {
+  const slot = ((index % 5) + 5) % 5;
+  // Corrected field moisture (W8) near OMC; the sheet input is the
+  // moisture-meter reading W7, so convert back: W7 = W8/(100+W8)*100.
+  const correctedMoisture = Math.max(0.5, ref.omc + MOISTURE_OFFSETS[slot]);
+  const meterReading = (correctedMoisture / (100 + correctedMoisture)) * 100;
+  const fieldDryDensity = (ref.mdd * COMPACTION_TARGETS[slot]) / 100;
+  const fieldWetDensity = fieldDryDensity * (1 + correctedMoisture / 100);
+
+  if (code === "SOIL-SP" || code === "SOIL-MP") {
+    // 5-point curve peaking exactly at the fixed MDD @ OMC.
+    const mouldVol = 1000, mouldWt = 4200;
+    const offsets = [-4, -2, 0, 2, 4];
+    const factors = [0.93, 0.985, 1, 0.99, 0.94];
+    const out: Record<string, string> = {
+      mould_vol: String(mouldVol), mould_wt: String(mouldWt),
+    };
+    offsets.forEach((off, i) => {
+      const w = Math.max(1, Math.round((ref.omc + off) * 10) / 10);
+      const dryDensity = ref.mdd * factors[i];
+      out[`w${i + 1}`] = String(w);
+      out[`g${i + 1}`] = String(Math.round(mouldWt + mouldVol * dryDensity * (1 + w / 100)));
+    });
+    return out;
+  }
+  if (code === "SOIL-SR") {
+    const sandBefore = 8000, sandAfter = 3500, sandCone = 1500, sandBd = 1.45;
+    const holeVol = (sandBefore - sandAfter - sandCone) / sandBd;
+    return {
+      mdd_in: String(ref.mdd),
+      sand_before: String(sandBefore), sand_after: String(sandAfter),
+      sand_cone: String(sandCone), sand_bd: String(sandBd),
+      soil_wet: String(Math.round(fieldWetDensity * holeVol)),
+      moist_basis: "Moisture meter reading (W7)",
+      moist: String(Math.round(meterReading * 100) / 100),
+    };
+  }
+  if (code === "SOIL-CC") {
+    const cutterVol = 1000, cutterWt = 1800;
+    return {
+      mdd_in: String(ref.mdd),
+      cutter_vol: String(cutterVol), cutter_wt: String(cutterWt),
+      cutter_soil: String(Math.round(cutterWt + fieldWetDensity * cutterVol)),
+      moist_basis: "Moisture meter reading (W7)",
+      moist: String(Math.round(meterReading * 100) / 100),
+    };
+  }
+  if (code === "SOIL-MCC") {
+    return {
+      omc: String(ref.omc),
+      mc_field: String(Math.round(correctedMoisture * 100) / 100),
+    };
+  }
+  return null;
+}
+
+export function demoInputs(
+  code: string, index: number, compactionRef?: Partial<DemoCompactionRef> | null
+): Record<string, string> | null {
   if (code === "AGG-SIEVE") return demoSieveInputs(index);
+  const compaction = demoCompactionInputs(code, index, validDemoCompactionRef(compactionRef));
+  if (compaction) return compaction;
   const base = BASE[code];
   if (!base) return null;
   const j = jitter(index);

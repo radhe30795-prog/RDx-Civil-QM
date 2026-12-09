@@ -3,7 +3,10 @@ import { Link } from "wouter";
 import { Printer, FileStack, ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPlannerRows, getTestDef, computeTest, type PlannerRow } from "../../../shared/testDefinitions";
-import { demoInputs, demoSieveInputsForPreset } from "../../../shared/demoSamples";
+import {
+  demoInputs, demoSieveInputsForPreset, validDemoCompactionRef,
+  DEFAULT_DEMO_COMPACTION_REF,
+} from "../../../shared/demoSamples";
 import { presetsForSection } from "../../../shared/gradationPresets";
 import QcrSheet from "../components/QcrSheet";
 
@@ -77,6 +80,18 @@ export default function QcrSheetsPage() {
   const [sealArea, setSealArea] = useState("");
   const [generated, setGenerated] = useState(false);
   const [mode, setMode] = useState<"blank" | "demo">("blank");
+  // Fixed lab MDD/OMC for demo compaction sheets — from the approved
+  // Proctor test for this road/material. Remembered in this browser only;
+  // demo readings are back-calculated around this one pair.
+  const [demoMdd, setDemoMdd] = useState(
+    () => localStorage.getItem("rdx-qm-demo-mdd") || String(DEFAULT_DEMO_COMPACTION_REF.mdd)
+  );
+  const [demoOmc, setDemoOmc] = useState(
+    () => localStorage.getItem("rdx-qm-demo-omc") || String(DEFAULT_DEMO_COMPACTION_REF.omc)
+  );
+  const demoCompactionRef = validDemoCompactionRef({
+    mdd: parseFloat(demoMdd), omc: parseFloat(demoOmc),
+  });
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
 
@@ -255,10 +270,37 @@ export default function QcrSheetsPage() {
             </button>
           </div>
           {mode === "demo" && (
-            <p className="text-xs text-amber-700 mt-1">
-              Demo sheets carry an "AUTO-GENERATED — NOT ACTUAL TEST DATA" watermark and are
-              never saved to the test register. Actual records need actual readings.
-            </p>
+            <>
+              <p className="text-xs text-amber-700 mt-1">
+                Demo sheets carry an "AUTO-GENERATED — NOT ACTUAL TEST DATA" watermark and are
+                never saved to the test register. Actual records need actual readings.
+              </p>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <label className="qm-label">Demo Lab MDD (g/cc)</label>
+                  <input type="number" step="0.001" className="qm-input" value={demoMdd}
+                    onChange={(e) => {
+                      setDemoMdd(e.target.value);
+                      localStorage.setItem("rdx-qm-demo-mdd", e.target.value);
+                    }}
+                    placeholder="e.g. 1.84" />
+                </div>
+                <div>
+                  <label className="qm-label">Demo Lab OMC (%)</label>
+                  <input type="number" step="0.1" className="qm-input" value={demoOmc}
+                    onChange={(e) => {
+                      setDemoOmc(e.target.value);
+                      localStorage.setItem("rdx-qm-demo-omc", e.target.value);
+                    }}
+                    placeholder="e.g. 12" />
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Enter the approved Proctor MDD/OMC for this road/material — all demo
+                compaction sheets (Proctor, Sand Replacement, Core Cutter, moisture
+                control) use this same fixed pair. Saved in this browser only.
+              </p>
+            </>
           )}
         </div>
         <button className="qm-btn qm-btn-primary w-full" onClick={() => setGenerated(true)}>
@@ -367,7 +409,7 @@ export default function QcrSheetsPage() {
           {sheets.map((s, i) => {
             const def = getTestDef(s.row.code);
             if (!def) return null;
-            let inputs = mode === "demo" ? demoInputs(s.row.code, s.index) : null;
+            let inputs = mode === "demo" ? demoInputs(s.row.code, s.index, demoCompactionRef) : null;
             const presetId =
               s.workItem === "GSB" ? gsbGrade
               : s.workItem === "WMM" ? "wmm"
