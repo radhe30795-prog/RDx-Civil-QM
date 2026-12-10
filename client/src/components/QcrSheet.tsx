@@ -18,6 +18,7 @@ export interface QcrSheetProps {
   presetLabel?: string;
   /** Register/spec line under the title; defaults to PMGSY QCR. */
   registerLabel?: string;
+  siteName?: string;
   testedBy?: string;
   witnessBy?: string;
 }
@@ -76,6 +77,7 @@ export default function QcrSheet(p: QcrSheetProps) {
       <div className="grid grid-cols-2 gap-x-10 gap-y-1 text-sm mb-2">
         <div>Road / Section Details: <span className="font-semibold">{p.road || "……………………"}</span></div>
         <div>Date of Testing: <span className="font-semibold">{p.date || "……………… "}</span></div>
+        <div>Site Name: <span className="font-semibold">{p.siteName || "……………………"}</span></div>
         <div>Sample No.: <span className="font-semibold">{p.sampleNo}</span></div>
         <div>Layer: <span className="font-semibold">{p.layer}</span></div>
       </div>

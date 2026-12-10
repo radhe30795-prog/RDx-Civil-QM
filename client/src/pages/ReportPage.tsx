@@ -42,6 +42,7 @@ export default function ReportPage({ id }: { id: string }) {
         layer={layerName}
         inputs={inputs}
         result={computed}
+        siteName={inputs.site_name}
         testedBy={entry.testedBy}
         witnessBy={entry.witnessBy}
       />

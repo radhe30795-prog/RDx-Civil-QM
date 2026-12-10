@@ -23,6 +23,7 @@ export default function EntryPage({ code }: { code: string }) {
     projectId: "",
     testDate: new Date().toISOString().slice(0, 10),
     sampleId: "",
+    siteName: "",
     chainage: "",
     layer: "",
     materialSource: "",
@@ -41,7 +42,7 @@ export default function EntryPage({ code }: { code: string }) {
     }
     // Stamp the specification section on every entry (the sieve form's
     // own toggle wins if the user switched inside the form).
-    const inputs = { ...rawInputs, spec_section: rawInputs.spec_section ?? specMode };
+    const inputs = { ...rawInputs, spec_section: rawInputs.spec_section ?? specMode, site_name: ctx.siteName || undefined };
     setSaving(true);
     setMsg("");
     const payload = {
@@ -113,6 +114,12 @@ export default function EntryPage({ code }: { code: string }) {
               onChange={(e) => setCtx({ ...ctx, sampleId: e.target.value })}
               placeholder="e.g. S-102" />
           </div>
+        </div>
+        <div>
+          <label className="qm-label">Site Name</label>
+          <input className="qm-input" value={ctx.siteName}
+            onChange={(e) => setCtx({ ...ctx, siteName: e.target.value })}
+            placeholder="e.g. Dhekidoli" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
