@@ -403,8 +403,7 @@ function SieveBody({ inputs, result, presetLabel, testedBy, witnessBy }: QcrShee
         ))}
       </QcrTable>
       <p className="text-[11px] text-slate-500 mt-1">Prescribed limits: {preset.source}</p>
-      <SignBlock testedBy={testedBy} witnessBy={witnessBy} />
-      <div className="qcr-graph-page">
+      <div>
       <QcrGraph smooth
         title={pts.length > 1
           ? "Gradation Curve (shaded band = prescribed limits)"
