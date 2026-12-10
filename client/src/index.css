@@ -75,9 +75,9 @@ body {
     break-inside: avoid;
     border: none !important; border-radius: 0 !important;
     padding: 0 !important; font-size: 11px;
-    zoom: 0.78;
   }
-  .qcr-sheet svg { max-height: 58mm; width: 100%; }
+  .qcr-sheet svg { max-height: 120mm; width: 100%; }
+  .qcr-graph-page { break-before: page; page-break-before: always; }
   .qcr-sheet:last-child { page-break-after: auto; break-after: auto; }
   .qcr-sheet table { break-inside: avoid; }
   .qcr-sheet svg { break-inside: avoid; }

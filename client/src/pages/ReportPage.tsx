@@ -42,6 +42,8 @@ export default function ReportPage({ id }: { id: string }) {
         layer={layerName}
         inputs={inputs}
         result={computed}
+        testedBy={entry.testedBy}
+        witnessBy={entry.witnessBy}
       />
 
       {(entry.materialSource || entry.testedBy || entry.witnessBy || entry.remarks) && (
