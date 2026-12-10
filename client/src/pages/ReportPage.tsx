@@ -17,6 +17,12 @@ export default function ReportPage({ id }: { id: string }) {
   const computed = computeTest(def, inputs);
   const section: string = inputs.spec_section || "MoRTH";
   const isPMGSY = section === "PMGSY";
+  const layerName: string = entry.layer || section;
+  const formNo = !isPMGSY ? undefined
+    : /wmm|wbm/i.test(layerName) ? "GB-2"
+    : /gsb|sub-?base/i.test(layerName) ? "SB-1"
+    : /bitum|\bBT\b|MSS|PMC|seal/i.test(layerName) ? "BL-8"
+    : def.qcrForms?.[0];
 
   return (
     <div className="space-y-3">
@@ -29,17 +35,17 @@ export default function ReportPage({ id }: { id: string }) {
 
       <QcrSheet
         def={def}
-        formNo={isPMGSY ? def.qcrForms?.join(" / ") : undefined}
+        formNo={formNo}
         road={[project?.name, entry.chainage].filter(Boolean).join(" — ")}
         sampleNo={entry.sampleId || `#${entry.id}`}
         date={entry.testDate}
-        layer={entry.layer || section}
+        layer={layerName}
         inputs={inputs}
         result={computed}
       />
 
       {(entry.materialSource || entry.testedBy || entry.witnessBy || entry.remarks) && (
-        <div className="qm-card text-sm space-y-1">
+        <div className="qm-card text-sm space-y-1 no-print">
           {entry.materialSource && <p><span className="text-slate-500">Material source: </span>{entry.materialSource}</p>}
           {entry.testedBy && <p><span className="text-slate-500">Tested by: </span>{entry.testedBy}</p>}
           {entry.witnessBy && <p><span className="text-slate-500">Witnessed by: </span>{entry.witnessBy}</p>}

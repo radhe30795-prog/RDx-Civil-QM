@@ -72,9 +72,12 @@ body {
   .qm-card { box-shadow: none; border: 1px solid #cbd5e1; }
   .qcr-sheet {
     page-break-after: always; break-after: page;
+    break-inside: avoid;
     border: none !important; border-radius: 0 !important;
-    padding: 0 !important; font-size: 12px;
+    padding: 0 !important; font-size: 11px;
+    zoom: 0.78;
   }
+  .qcr-sheet svg { max-height: 58mm; width: 100%; }
   .qcr-sheet:last-child { page-break-after: auto; break-after: auto; }
   .qcr-sheet table { break-inside: avoid; }
   .qcr-sheet svg { break-inside: avoid; }
