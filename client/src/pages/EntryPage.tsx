@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "../lib/trpc";
 import { getTestDef } from "../../../shared/testDefinitions";
@@ -14,7 +14,14 @@ export default function EntryPage({ code }: { code: string }) {
   const [specMode] = useSpecMode();
   const def = getTestDef(code);
   const isPro = useIsPro();
-  const { data: projects } = trpc.projects.list.useQuery();
+  const { data: projectsData } = trpc.projects.list.useQuery();
+  const [cachedProjects] = useState<any[]>(() => {
+    try { return JSON.parse(localStorage.getItem("rdx-qm-cached-projects") || "[]"); } catch { return []; }
+  });
+  useEffect(() => {
+    if (projectsData?.length) localStorage.setItem("rdx-qm-cached-projects", JSON.stringify(projectsData));
+  }, [projectsData]);
+  const projects = projectsData?.length ? projectsData : cachedProjects;
   const create = trpc.entries.create.useMutation();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");

@@ -38,10 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const me = await utils.client.auth.me.query();
       setUser(me as AuthUser);
-    } catch {
-      // token invalid/expired — clear it
-      setAuthToken(null);
-      setUser(null);
+      localStorage.setItem("rdx-qm-cached-user", JSON.stringify(me));
+    } catch (e: any) {
+      // Offline / server waking: keep the cached session so the app
+      // opens and tests can be entered offline (queued, auto-synced).
+      const cached = localStorage.getItem("rdx-qm-cached-user");
+      if (cached && !String(e?.message || "").includes("log in")) {
+        try { setUser(JSON.parse(cached)); } catch { setUser(null); }
+      } else {
+        setAuthToken(null);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -56,6 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await utils.client.auth.login.mutate({ username, password });
     setAuthToken(res.token);
     setUser(res.user as AuthUser);
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
     await utils.invalidate();
   }, [utils]);
 
@@ -63,6 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await utils.client.auth.googleLogin.mutate({ credential });
     setAuthToken(res.token);
     setUser(res.user as AuthUser);
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
     await utils.invalidate();
   }, [utils]);
 
@@ -70,6 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await utils.client.auth.register.mutate({ username, password, name });
     setAuthToken(res.token);
     setUser(res.user as AuthUser);
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
+    localStorage.setItem("rdx-qm-cached-user", JSON.stringify(res.user));
     await utils.invalidate();
   }, [utils]);
 
@@ -81,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     setAuthToken(null);
+    localStorage.removeItem("rdx-qm-cached-user");
     setUser(null);
     await utils.invalidate();
   }, [utils]);
