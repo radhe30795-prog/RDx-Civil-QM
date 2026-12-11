@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { FlaskConical, CheckCircle2, XCircle, Clock, Plus, RefreshCw, Route, Landmark } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPendingEntries, removePendingEntry } from "../lib/offlineDb";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSpecMode, type SpecMode } from "../lib/specMode";
 
 const SECTIONS: { mode: SpecMode; title: string; sub: string; icon: typeof Route }[] = [
@@ -19,11 +19,18 @@ export default function Dashboard() {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
 
-  const syncOffline = async () => {
+  const syncingRef = useRef(false);
+  const syncOffline = async (auto = false) => {
+    if (syncingRef.current) return;
+    syncingRef.current = true;
     setSyncing(true);
-    setSyncMsg("");
+    if (!auto) setSyncMsg("");
     try {
       const pending = await getPendingEntries();
+      if (pending.length === 0) {
+        if (!auto) setSyncMsg("No queued entries.");
+        return;
+      }
       let ok = 0, fail = 0;
       for (const p of pending) {
         try {
@@ -34,12 +41,27 @@ export default function Dashboard() {
           fail++;
         }
       }
-      setSyncMsg(`Synced ${ok}, failed ${fail}`);
+      setSyncMsg(
+        fail === 0
+          ? `Synced ${ok} queued ${ok === 1 ? "entry" : "entries"} — report now in Register.`
+          : `Synced ${ok}, failed ${fail} — failed entries are still queued on this phone.`
+      );
       refetch();
     } finally {
+      syncingRef.current = false;
       setSyncing(false);
     }
   };
+
+  // Queued entries must not sit forgotten: sync on Home open and
+  // whenever connectivity returns.
+  useEffect(() => {
+    if (navigator.onLine) void syncOffline(true);
+    const onOnline = () => void syncOffline(true);
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="space-y-3">
@@ -107,7 +129,7 @@ export default function Dashboard() {
       {/* Sync offline queue */}
       <button
         className="qm-btn w-full bg-white border-2 border-slate-200 text-slate-700"
-        onClick={syncOffline}
+        onClick={() => void syncOffline()}
         disabled={syncing}
       >
         <RefreshCw size={18} className={syncing ? "animate-spin" : ""} />

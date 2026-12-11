@@ -66,6 +66,7 @@ export default function QcrSheetsPage() {
   const { data: projects } = trpc.projects.list.useQuery();
   const [projectId, setProjectId] = useState("");
   const [road, setRoad] = useState("");
+  const [siteName, setSiteName] = useState("");
   const [ewQty, setEwQty] = useState("");
   const [ewArea, setEwArea] = useState("");
   const [gsbQty, setGsbQty] = useState("");
@@ -191,6 +192,14 @@ export default function QcrSheetsPage() {
           <label className="qm-label">Road / Section (if not in project list)</label>
           <input className="qm-input" value={road} onChange={(e) => setRoad(e.target.value)}
             placeholder="e.g. Bhithuwa Bahelapara to Ghurwa" />
+        </div>
+        <div>
+          <label className="qm-label">Site Name</label>
+          <input className="qm-input" value={siteName} onChange={(e) => setSiteName(e.target.value)}
+            placeholder="e.g. Dhekidoli" />
+          <p className="text-xs text-slate-500 mt-1">
+            Printed on every generated sheet. Package name comes from the project above.
+          </p>
         </div>
         <div className="grid grid-cols-3 gap-2">
           <div>
@@ -428,6 +437,7 @@ export default function QcrSheetsPage() {
                 def={def}
                 formNo={s.formNo}
                 road={projectName}
+                siteName={siteName.trim() || undefined}
                 sampleNo={mode === "demo" ? `DEMO-${s.sampleNo}` : s.sampleNo}
                 layer={layerFor(s.workItem)}
                 inputs={inputs}

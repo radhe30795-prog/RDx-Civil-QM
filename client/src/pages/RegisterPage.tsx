@@ -145,6 +145,7 @@ export default function RegisterPage() {
                 <div className="text-xs text-slate-500">
                   {r.entry.testDate}
                   {r.entry.sampleId ? ` • ${r.entry.sampleId}` : ""}
+                  {r.entry.inputs?.site_name ? ` • ${r.entry.inputs.site_name}` : ""}
                   {r.entry.chainage ? ` • CH ${r.entry.chainage}` : ""}
                 </div>
                 <div className="text-xs text-slate-400">{r.project?.name}</div>

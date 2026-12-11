@@ -152,6 +152,7 @@ export default function AbstractPage() {
                 <td className={td}>
                   {r.master?.name || "Test"}
                   {r.entry.sampleId ? ` (${r.entry.sampleId})` : ""}
+                  {r.entry.inputs?.site_name ? ` — ${r.entry.inputs.site_name}` : ""}
                   {r.entry.chainage ? ` — CH ${r.entry.chainage}` : ""}
                 </td>
                 <td className={td}>Test {testNo}</td>

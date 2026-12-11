@@ -58,16 +58,38 @@ export default function EntryPage({ code }: { code: string }) {
       inputs,
       remarks: ctx.remarks || undefined,
     };
+    const isNetworkError = (e: any) => {
+      const status = e?.data?.httpStatus;
+      const text = String(e?.message || e || "");
+      return !navigator.onLine || status === 502 || status === 503 || status === 504 ||
+        /failed to fetch|network|offline|load failed/i.test(text);
+    };
     try {
       if (!navigator.onLine) throw new Error("offline");
-      const r = await create.mutateAsync(payload as any);
+      let r;
+      try {
+        r = await create.mutateAsync(payload as any);
+      } catch (e: any) {
+        // Server may still be waking (cold start) — one retry before queueing.
+        if (!isNetworkError(e)) throw e;
+        setMsg("Server waking up — retrying once…");
+        await new Promise((res) => setTimeout(res, 4000));
+        r = await create.mutateAsync(payload as any);
+      }
       setMsg(`Saved — ${r.status}`);
       setTimeout(() => nav("/register"), 800);
-    } catch {
-      // Offline or server error → queue locally
-      await queueOfflineEntry(payload);
-      setMsg("Offline — saved to queue, will sync later.");
-      setTimeout(() => nav("/"), 1200);
+    } catch (e: any) {
+      if (isNetworkError(e)) {
+        // No server response → queue on this device only. The report
+        // appears in Register only after this entry syncs.
+        await queueOfflineEntry(payload);
+        setMsg("Not saved to server yet — entry is queued on this phone. Open Home and tap “Sync offline entries” when network is back; report will show in Register after sync.");
+        setTimeout(() => nav("/"), 2500);
+      } else {
+        // Server answered and rejected it (validation/auth/etc.) — queueing
+        // would fail forever, so show the real reason and keep the form.
+        setMsg(`Save failed: ${e?.message || "server error"}. Entry NOT queued — fix and save again.`);
+      }
     } finally {
       setSaving(false);
     }
