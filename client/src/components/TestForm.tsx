@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle, Clock, Info } from "lucide-react";
 import {
   TestDefinition,
   computeTest,
+  isFieldRequired,
   visibleFields,
   visibleCalcs,
 } from "../../../shared/testDefinitions";
@@ -114,7 +115,11 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
             <label className="qm-label">
               {f.label}
               {f.unit ? <span className="text-slate-400"> ({f.unit})</span> : null}
-              {f.required || f.sieveKey ? <span className="text-red-500"> *</span> : null}
+              {isFieldRequired(f, inputs) || f.sieveKey ? (
+                <span className="text-red-500"> *</span>
+              ) : f.requiredWhen ? (
+                <span className="text-slate-400 font-normal"> (optional)</span>
+              ) : null}
             </label>
             {f.type === "select" ? (
               <select

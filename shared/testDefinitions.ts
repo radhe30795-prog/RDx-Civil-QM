@@ -13,6 +13,9 @@ export interface TestField {
   type: FieldType;
   options?: string[];
   required?: boolean;
+  /** required only when inputs[field] is one of equalsAny (e.g. JMF binder %
+   *  compulsory for MSS/PMC/Seal Coat, optional for DBM/BC/BM/SDBC) */
+  requiredWhen?: { field: string; equalsAny: string[] };
   placeholder?: string;
   defaultValue?: string;
   /** sieve key (e.g. "53") — field only applies when the selected gradation preset uses this sieve */
@@ -45,6 +48,15 @@ export interface TestLimit {
   note?: string;
   /** only apply this limit when field == equals (e.g. grade-dependent limits) */
   when?: { field: string; equals: string };
+  /** only apply this limit when the named input field has a numeric value
+   *  entered (e.g. ±0.3% JMF deviation check only when JMF % is entered) */
+  onlyWhenFieldEntered?: string;
+}
+
+/** Is this field required for the given inputs? (requiredWhen-aware) */
+export function isFieldRequired(f: TestField, inputs: Record<string, string>): boolean {
+  if (f.requiredWhen) return f.requiredWhen.equalsAny.includes(String(inputs[f.requiredWhen.field] ?? ""));
+  return !!f.required;
 }
 
 export type TestCategory =
@@ -870,7 +882,13 @@ const mixBinder: TestDefinition = {
   ],
   fields: [
     sel("mix_type", "Mix type", ["DBM", "BC", "BM", "SDBC", "MSS", "PMC", "Seal Coat"], "DBM"),
-    n("jmf_bc", "JMF design binder content", "%"),
+    // JMF % is the acceptance basis for MSS/PMC/Seal Coat (compulsory there);
+    // for DBM/BC/BM/SDBC the permissible % range decides, JMF is optional and
+    // the ±0.3% deviation check applies only when a JMF value is entered.
+    {
+      ...n("jmf_bc", "JMF design binder content", "%", false, "Optional for DBM/BC/BM/SDBC"),
+      requiredWhen: { field: "mix_type", equalsAny: ["MSS", "PMC", "Seal Coat"] },
+    },
     n("w_mix", "Weight of mix sample", "g"),
     n("w_agg", "Weight of extracted aggregate", "g"),
     n("f_before", "Filter paper before", "g"),
@@ -878,14 +896,14 @@ const mixBinder: TestDefinition = {
   ],
   calcs: [
     { key: "bc", label: "Binder Content", unit: "%", decimals: 2, formula: g => { const w=g.num("w_mix"); if(w<=0) return null; const fines=g.num("f_after")-g.num("f_before"); return (w-g.num("w_agg")-fines)/w*100; } },
-    { key: "bc_diff", label: "Deviation from JMF", unit: "%", decimals: 2, formula: g => g.num("bc")-g.num("jmf_bc") },
+    { key: "bc_diff", label: "Deviation from JMF", unit: "%", decimals: 2, formula: g => { const j=g.num("jmf_bc"); return isFinite(j) ? g.num("bc")-j : null; } },
   ],
   limits: [
     { targetKey: "bc", label: "Binder Content — DBM permissible 4.5–5.5%", min: 4.5, max: 5.5, when: { field: "mix_type", equals: "DBM" }, note: "MoRTH DBM binder content range" },
     { targetKey: "bc", label: "Binder Content — BC permissible 5.0–6.0%", min: 5.0, max: 6.0, when: { field: "mix_type", equals: "BC" }, note: "MoRTH BC binder content range" },
     { targetKey: "bc", label: "Binder Content — BM permissible 3.3–3.6%", min: 3.3, max: 3.6, when: { field: "mix_type", equals: "BM" }, note: "MoRTH BM binder content range" },
     { targetKey: "bc", label: "Binder Content — SDBC permissible 4.5–5.5%", min: 4.5, max: 5.5, when: { field: "mix_type", equals: "SDBC" }, note: "MoRTH SDBC binder content range" },
-    { targetKey: "bc_diff", label: "|Deviation| from JMF", min: -0.3, max: 0.3, note: "MoRTH tolerance: ± 0.3%" },
+    { targetKey: "bc_diff", label: "|Deviation| from JMF", min: -0.3, max: 0.3, note: "MoRTH tolerance: ± 0.3% (checked only when JMF % entered)", onlyWhenFieldEntered: "jmf_bc" },
   ],
 };
 
@@ -1769,7 +1787,7 @@ export function computeTest(def: TestDefinition, inputs: Record<string, string>)
   for (const f of def.fields) {
     if (f.sieveKey) {
       if (!presetSieveKeys || !presetSieveKeys.has(f.sieveKey)) continue; // not in this preset
-    } else if (!f.required) {
+    } else if (!isFieldRequired(f, inputs)) {
       continue;
     }
     const raw = inputs[f.key];
@@ -1787,6 +1805,7 @@ export function computeTest(def: TestDefinition, inputs: Record<string, string>)
   let anyFail = false;
   for (const lim of def.limits) {
     if (lim.when && str(lim.when.field) !== lim.when.equals) continue; // not applicable
+    if (lim.onlyWhenFieldEntered && !isFinite(num(lim.onlyWhenFieldEntered))) continue; // optional basis not entered
     const v = values[lim.targetKey];
     const val = v === null || v === undefined || !isFinite(v) ? null : v;
     let pass = true;
