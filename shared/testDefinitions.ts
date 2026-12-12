@@ -869,6 +869,7 @@ const mixBinder: TestDefinition = {
     { qty: 500, unit: "tonne", workItem: "BC" },
   ],
   fields: [
+    sel("mix_type", "Mix type", ["DBM", "BC", "BM", "SDBC", "MSS", "PMC", "Seal Coat"], "DBM"),
     n("jmf_bc", "JMF design binder content", "%"),
     n("w_mix", "Weight of mix sample", "g"),
     n("w_agg", "Weight of extracted aggregate", "g"),
@@ -880,6 +881,10 @@ const mixBinder: TestDefinition = {
     { key: "bc_diff", label: "Deviation from JMF", unit: "%", decimals: 2, formula: g => g.num("bc")-g.num("jmf_bc") },
   ],
   limits: [
+    { targetKey: "bc", label: "Binder Content — DBM permissible 4.5–5.5%", min: 4.5, max: 5.5, when: { field: "mix_type", equals: "DBM" }, note: "MoRTH DBM binder content range" },
+    { targetKey: "bc", label: "Binder Content — BC permissible 5.0–6.0%", min: 5.0, max: 6.0, when: { field: "mix_type", equals: "BC" }, note: "MoRTH BC binder content range" },
+    { targetKey: "bc", label: "Binder Content — BM permissible 3.3–3.6%", min: 3.3, max: 3.6, when: { field: "mix_type", equals: "BM" }, note: "MoRTH BM binder content range" },
+    { targetKey: "bc", label: "Binder Content — SDBC permissible 4.5–5.5%", min: 4.5, max: 5.5, when: { field: "mix_type", equals: "SDBC" }, note: "MoRTH SDBC binder content range" },
     { targetKey: "bc_diff", label: "|Deviation| from JMF", min: -0.3, max: 0.3, note: "MoRTH tolerance: ± 0.3%" },
   ],
 };

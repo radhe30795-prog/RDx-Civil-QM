@@ -91,14 +91,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     const token = getAuthToken();
-    try {
-      if (token) await utils.client.auth.logout.mutate({ token });
-    } catch {
-      /* ignore */
-    }
+    // Clear locally first — never wait on a waking server to sign out.
     setAuthToken(null);
     localStorage.removeItem("rdx-qm-cached-user");
     setUser(null);
+    if (token) utils.client.auth.logout.mutate({ token }).catch(() => {});
     await utils.invalidate();
   }, [utils]);
 
