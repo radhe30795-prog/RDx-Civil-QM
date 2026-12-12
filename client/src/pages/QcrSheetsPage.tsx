@@ -71,6 +71,7 @@ export default function QcrSheetsPage() {
   const [ewArea, setEwArea] = useState("");
   const [gsbQty, setGsbQty] = useState("");
   const [gsbGrade, setGsbGrade] = useState("pmgsy-gsb2");
+  const [mssType, setMssType] = useState("pmgsy-mss-a");
   const [gsbArea, setGsbArea] = useState("");
   const [wmmQty, setWmmQty] = useState("");
   const [wmmArea, setWmmArea] = useState("");
@@ -245,6 +246,10 @@ export default function QcrSheetsPage() {
             <label className="qm-label">MSS area (sqm)</label>
             <input type="number" className="qm-input" value={mssArea}
               onChange={(e) => setMssArea(e.target.value)} placeholder="Gradation" />
+            <select className="qm-input mt-1" value={mssType} onChange={(e) => setMssType(e.target.value)}>
+              <option value="pmgsy-mss-a">MSS Type A — PMGSY Table 500.11</option>
+              <option value="pmgsy-mss-b">MSS Type B — PMGSY Table 500.11</option>
+            </select>
           </div>
           <div>
             <label className="qm-label">PMC area (sqm)</label>
@@ -422,7 +427,7 @@ export default function QcrSheetsPage() {
             const presetId =
               s.workItem === "GSB" ? gsbGrade
               : s.workItem === "WMM" ? "wmm"
-              : s.workItem === "MSS" ? "pmgsy-mss-a"
+              : s.workItem === "MSS" ? mssType
               : s.workItem === "PMC" ? "pmgsy-ogpc"
               : s.workItem === "Seal Coat" ? "pmgsy-seal-a"
               : null;
