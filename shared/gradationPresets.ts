@@ -244,6 +244,20 @@ export const GRADATION_PRESETS: GradationPreset[] = [
     source: "MoRTH Specifications (5th Rev), Table 500-13, SDBC Grading 2",
     sieves: [s("132", 100, 100), s("95", 90, 100), s("475", 35, 51), s("236", 24, 39), s("118", 15, 30), s("03", 9, 19), s("075", 3, 8)],
   },
+  {
+    id: "morth-mss-a",
+    label: "MSS Type A — MoRTH Clause 513",
+    section: "MoRTH",
+    source: "MoRTH Specifications (5th Rev), Clause 513, Mix Seal Surfacing Type A",
+    sieves: [s("112", 100, 100), s("56", 52, 88), s("28", 14, 38), s("009", 0, 5)],
+  },
+  {
+    id: "morth-mss-b",
+    label: "MSS Type B — MoRTH Clause 513",
+    section: "MoRTH",
+    source: "MoRTH Specifications (5th Rev), Clause 513, Mix Seal Surfacing Type B",
+    sieves: [s("132", 100, 100), s("112", 88, 100), s("56", 31, 52), s("28", 5, 25), s("009", 0, 5)],
+  },
   // --- Fine aggregate, IS 383 Zone II ---
   // Verified 29 Nov 2026 — matches IS 383 Table 4, Zone II exactly.
   {
