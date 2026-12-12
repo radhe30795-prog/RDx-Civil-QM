@@ -55,10 +55,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   async function handleLogout() {
     setMenuOpen(false);
-    if (confirm("Sign out?")) {
-      await logout();
-      navigate("/");
-    }
+    await logout();
+    navigate("/");
   }
 
   return (
