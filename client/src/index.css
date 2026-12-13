@@ -64,7 +64,12 @@ body {
   padding: 1rem;
 }
 
+.qcr-sheet { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.qcr-sheet > * { min-width: 620px; }
+@media (min-width: 700px) { .qcr-sheet > * { min-width: 0; } }
 @media print {
+  .qcr-sheet { overflow: visible; }
+  .qcr-sheet > * { min-width: 0; }
   @page { size: A4 landscape; margin: 10mm; }
   .no-print { display: none !important; }
   body { background: #fff; }
