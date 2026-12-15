@@ -842,6 +842,7 @@ const bitSG: TestDefinition = {
 
 const mixMarshall: TestDefinition = {
   code: "MIX-MARSHALL",
+  qcrForms: ["BL-14"],
   name: "Marshall Stability & Flow",
   category: "Bituminous Mix",
   isCode: "MS-2 (Asphalt Institute)",
@@ -850,9 +851,6 @@ const mixMarshall: TestDefinition = {
     { qty: 500, unit: "tonne", workItem: "DBM" },
     { qty: 500, unit: "tonne", workItem: "BC" },
     { qty: 1000, unit: "sqm", workItem: "BT", note: "QCR BL-14 — edit as per project QAP" },
-    { qty: 1000, unit: "sqm", workItem: "MSS", note: "QCR BL-14 — edit as per project QAP" },
-    { qty: 1000, unit: "sqm", workItem: "PMC", note: "QCR BL-14 — edit as per project QAP" },
-    { qty: 1000, unit: "sqm", workItem: "Seal Coat", note: "QCR BL-14 — edit as per project QAP" },
   ],
   fields: [
     sel("mix", "Mix type", ["BC", "DBM", "SDBC", "BM"], "BC"),
