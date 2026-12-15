@@ -79,10 +79,10 @@ body {
     page-break-after: always; break-after: page;
     break-inside: avoid;
     border: none !important; border-radius: 0 !important;
-    padding: 0 !important; font-size: 12px;
+    padding: 0 !important; font-size: 11px;
   }
-  .qcr-sheet svg { height: 92mm; max-height: none; width: 100%; }
-  .qcr-sheet th, .qcr-sheet td { padding: 5px 6px !important; }
+  .qcr-sheet svg { height: 58mm; max-height: none; width: 100%; }
+  .qcr-sheet th, .qcr-sheet td { padding: 3px 5px !important; }
   .qcr-sheet h3 { font-size: 20px !important; }
 
   .qcr-footer { position: fixed; bottom: 0; left: 0; right: 0; margin: 0 !important; border: none !important; font-size: 11px !important; font-weight: 700; color: #b45309 !important; opacity: 0.9; letter-spacing: 0.4px; }
