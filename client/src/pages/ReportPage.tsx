@@ -26,7 +26,7 @@ export default function ReportPage({ id }: { id: string }) {
 
   return (
     <div className="space-y-3">
-      <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
+      <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
         <Printer size={18} /> Print / Save as PDF
       </button>
       <a href={`/photos/${project?.id ?? ""}`} className="qm-btn qm-btn-accent no-print w-full">

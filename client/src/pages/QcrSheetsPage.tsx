@@ -365,7 +365,7 @@ export default function QcrSheetsPage() {
               </p>
             )}
           </div>
-          <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
+          <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
             <Printer size={18} /> Print All Sheets / Save as PDF
           </button>
 
