@@ -80,7 +80,7 @@ export default function AbstractPage() {
         <ClipboardList size={18} className="text-[#1e3a5f]" />
         <h2 className="text-lg font-bold">Abstract of Tests</h2>
         <button
-          onClick={() => window.print()}
+          onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}
           className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-white bg-[#1e3a5f] rounded-lg px-3 py-2"
         >
           <Printer size={14} /> Print / PDF

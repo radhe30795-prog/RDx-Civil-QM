@@ -269,7 +269,7 @@ export default function CalculatorPage() {
             <button className="qm-btn qm-btn-primary" onClick={save} disabled={saveStmt.isPending}>
               <Save size={18} /> {saveStmt.isPending ? "Saving…" : "Save"}
             </button>
-            <button className="qm-btn bg-white border-2 border-slate-200" onClick={() => window.print()}>
+            <button className="qm-btn bg-white border-2 border-slate-200" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
               <Printer size={18} /> Print
             </button>
           </div>

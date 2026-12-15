@@ -32,7 +32,7 @@ export default function PhotoSheetPage({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-3">
       <div className="no-print space-y-3">
-        <button className="qm-btn qm-btn-primary w-full" onClick={() => window.print()}>
+        <button className="qm-btn qm-btn-primary w-full" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
           <Printer size={18} /> Print / Save as PDF
         </button>
         <div className="qm-card space-y-3">

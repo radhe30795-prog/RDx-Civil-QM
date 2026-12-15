@@ -180,7 +180,7 @@ export default function PlannerPage() {
       )}
 
       {rows.length > 0 && (
-        <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => window.print()}>
+        <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
           <Printer size={18} /> Print Requirement Sheet / Save as PDF
         </button>
       )}
