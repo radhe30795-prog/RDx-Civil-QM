@@ -849,6 +849,10 @@ const mixMarshall: TestDefinition = {
   frequency: [
     { qty: 500, unit: "tonne", workItem: "DBM" },
     { qty: 500, unit: "tonne", workItem: "BC" },
+    { qty: 1000, unit: "sqm", workItem: "BT", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "MSS", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "PMC", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "Seal Coat", note: "QCR BL-14 — edit as per project QAP" },
   ],
   fields: [
     sel("mix", "Mix type", ["BC", "DBM", "SDBC", "BM"], "BC"),
@@ -879,6 +883,10 @@ const mixBinder: TestDefinition = {
   frequency: [
     { qty: 500, unit: "tonne", workItem: "DBM" },
     { qty: 500, unit: "tonne", workItem: "BC" },
+    { qty: 1000, unit: "sqm", workItem: "BT", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "MSS", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "PMC", note: "QCR BL-14 — edit as per project QAP" },
+    { qty: 1000, unit: "sqm", workItem: "Seal Coat", note: "QCR BL-14 — edit as per project QAP" },
   ],
   fields: [
     sel("mix_type", "Mix type", ["DBM", "BC", "BM", "SDBC", "MSS", "PMC", "Seal Coat"], "DBM"),
