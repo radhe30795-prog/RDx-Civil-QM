@@ -10,7 +10,7 @@ export default function LoginPage() {
 
   // Google Identity Services button — anyone can sign up/in with Gmail.
   useEffect(() => {
-    const clientId = googleCfg?.clientId;
+    const clientId = (window as any).RDxPrint ? "" : googleCfg?.clientId; // Google Sign-In does not work inside the app WebView
     if (!clientId || !googleBtnRef.current) return;
     const render = () => {
       const g = (window as any).google;
@@ -173,7 +173,7 @@ export default function LoginPage() {
             </form>
           )}
 
-          {googleCfg?.clientId ? (
+          {googleCfg?.clientId && !(window as any).RDxPrint ? (
             <div className="mt-5">
               <div className="flex items-center gap-3 mb-4">
                 <div className="flex-1 border-t border-slate-200" />

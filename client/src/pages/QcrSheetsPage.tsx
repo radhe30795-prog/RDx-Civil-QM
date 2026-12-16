@@ -433,7 +433,7 @@ export default function QcrSheetsPage() {
               : null;
             if (inputs && s.row.code === "MIX-BINDER") {
               const mix = s.workItem === "BT" ? "DBM" : s.workItem;
-              inputs = { ...inputs, mix_type: mix, jmf_bc: mix === "MSS" || mix === "PMC" || mix === "Seal Coat" ? "5.0" : inputs.jmf_bc };
+              inputs = { ...inputs, mix_type: mix, jmf_bc: inputs.jmf_bc };
             }
             if (inputs && presetId && s.row.code === "AGG-SIEVE") {
               const pr = [...presetsForSection("PMGSY"), ...presetsForSection("MoRTH")]
