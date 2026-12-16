@@ -56,6 +56,30 @@ async function start() {
 
   app.get("/api/health", (_req, res) => res.json({ ok: true, app: "rdx-civil-qm" }));
 
+  app.get("/google-app", (_req, res) => {
+    const cid = process.env.GOOGLE_CLIENT_ID || "";
+    res.type("html").send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RDx Civil QM — Gmail Sign In</title>
+<body style="font-family:sans-serif;text-align:center;padding:40px 20px;background:#0f2040;color:#fff">
+<h2>RDx Civil QM</h2><p>Sign in / sign up with your Gmail account</p>
+<div id="g" style="display:flex;justify-content:center;margin-top:24px"></div>
+<p id="m"></p>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+window.onload=function(){var t=setInterval(function(){if(window.google&&google.accounts){clearInterval(t);
+google.accounts.id.initialize({client_id:"${cid}",callback:function(r){
+document.getElementById("m").textContent="Signing in...";
+fetch("/api/trpc/auth.googleLogin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({json:{credential:r.credential}})})
+.then(function(x){return x.json()}).then(function(j){
+var d=j.result&&j.result.data&&j.result.data.json;
+if(d&&d.token){location.href="rdxqm://auth?token="+encodeURIComponent(d.token);}
+else{document.getElementById("m").textContent="Sign-in failed. Please try again.";}
+}).catch(function(){document.getElementById("m").textContent="Sign-in failed. Please try again.";});
+}});
+google.accounts.id.renderButton(document.getElementById("g"),{theme:"filled_blue",size:"large",text:"continue_with",width:280});
+}},200);};
+</script></body>`);
+  });
   app.use(
     "/api/trpc",
     createExpressMiddleware({

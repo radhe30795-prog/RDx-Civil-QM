@@ -173,7 +173,7 @@ export default function LoginPage() {
             </form>
           )}
 
-          {googleCfg?.clientId && !(window as any).RDxPrint ? (
+          {(window as any).RDxGoogle ? (<div className="mt-5"><div className="flex items-center gap-3 mb-4"><div className="flex-1 border-t border-slate-200" /><span className="text-[11px] font-semibold text-slate-400 uppercase">or</span><div className="flex-1 border-t border-slate-200" /></div><button type="button" onClick={() => (window as any).RDxGoogle.login()} className="w-full bg-white border-2 border-slate-200 rounded-xl py-3 font-semibold text-slate-700">Continue with Gmail</button><p className="text-center text-[12px] text-slate-400 mt-3">Anyone can sign up with Gmail — the account is created automatically on first sign-in.</p></div>) : googleCfg?.clientId && !(window as any).RDxPrint ? (
             <div className="mt-5">
               <div className="flex items-center gap-3 mb-4">
                 <div className="flex-1 border-t border-slate-200" />
