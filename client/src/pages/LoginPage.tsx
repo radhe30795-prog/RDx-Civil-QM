@@ -86,11 +86,11 @@ export default function LoginPage() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-1">
             {isSetup ? <UserPlus size={20} className="text-[#1e3a5f]" /> : <LogIn size={20} className="text-[#1e3a5f]" />}
-            {isSetup ? "Create Admin Account" : "Sign In"}
+            {isSetup ? "Create Account" : "Sign In"}
           </h2>
           <p className="text-[13px] text-slate-500 mb-5">
             {isSetup
-              ? "First-time setup — this account will manage all users."
+              ? "Create your account to get started."
               : "Enter your credentials to access your workspace."}
           </p>
 
@@ -153,7 +153,7 @@ export default function LoginPage() {
                 disabled={busy}
                 className="w-full bg-[#1e3a5f] text-white font-bold rounded-xl py-3.5 text-[15px] disabled:opacity-50 active:scale-[0.99] transition"
               >
-                {busy ? "Please wait…" : isSetup ? "Create Admin Account" : "Sign In"}
+                {busy ? "Please wait…" : isSetup ? "Create Account" : "Sign In"}
               </button>
 
               {!isSetup && (
