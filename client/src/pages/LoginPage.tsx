@@ -167,7 +167,7 @@ export default function LoginPage() {
                   onClick={() => { setMode(mode === "setup" ? "login" : "setup"); setError(""); }}
                   className="w-full text-[13px] text-slate-500 underline underline-offset-2"
                 >
-                  {mode === "setup" ? "Back to sign in" : "First time? Set up admin account"}
+                  {mode === "setup" ? "Back to sign in" : "First time? Create your account"}
                 </button>
               )}
             </form>

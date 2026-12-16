@@ -58,13 +58,12 @@ export const appRouter = router({
         const db = await getDb();
         if (!db) throw new Error("Database not connected");
         const existing = await db.select({ id: users.id }).from(users).limit(1);
-        if (existing.length > 0) throw new Error("Registration is closed — ask your admin to create an account");
         const uname = input.username.toLowerCase();
         const dup = await db.select({ id: users.id }).from(users).where(eq(users.username, uname)).limit(1);
         if (dup.length > 0) throw new Error("Username already taken");
         const passwordHash = await bcrypt.hash(input.password, 10);
         const [res] = await db.insert(users).values({
-          username: uname, passwordHash, name: input.name.trim(), role: "admin", isActive: 1,
+          username: uname, passwordHash, name: input.name.trim(), role: existing.length === 0 ? "admin" : "user", isActive: 1,
         } as any);
         const userId = Number((res as any).insertId);
         const token = crypto.randomBytes(32).toString("hex");
