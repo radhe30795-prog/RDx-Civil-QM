@@ -158,7 +158,7 @@ export default function LoginPage() {
 
               {!isSetup && (
                 <p className="text-center text-[12px] text-slate-400">
-                  Forgot password? Sign in with Gmail, or ask your admin to reset it.
+                  {(window as any).RDxPrint ? "Forgot password? Ask your admin to reset it." : "Forgot password? Sign in with Gmail, or ask your admin to reset it."}
                 </p>
               )}
               {!needsSetup && (
