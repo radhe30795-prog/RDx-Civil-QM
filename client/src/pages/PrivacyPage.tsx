@@ -62,7 +62,7 @@ export default function PrivacyPage() {
         <h2 className="font-bold text-base text-slate-800">Contact</h2>
         <p>
           RDx Civil Engineering — Tripathi Infra &amp; QS Consultants.
-          For privacy questions, contact the app admin from the Users screen in the app.
+          Developer / Grievance Officer: Radheshyam Tripathi, RDx Civil Engineering. Email: imreal.rdx@gmail.com. For privacy questions or grievances, contact us at imreal.rdx@gmail.com.
         </p>
 
         <p className="text-xs text-slate-500">
