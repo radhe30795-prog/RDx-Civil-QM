@@ -170,7 +170,7 @@ export function demoSieveInputsForPreset(
   const baseKg = topMm >= 75 ? 60 : topMm >= 53 ? 50 : topMm >= 37.5 ? 40
     : topMm >= 26.5 ? 30 : topMm >= 19 ? 15 : topMm >= 13.2 ? 10 : 5;
   let total = Math.round((baseKg + ((index * 3) % 5) - 2) * 1000) + ((index * 137) % 900) - 437;
-  if (total % 10 === 0 || total % 10 === 5) total += 3;
+
   const out: Record<string, string> = {
     spec_section: preset.section === "MoRTH" ? "MoRTH" : "PMGSY",
     preset: preset.label,
@@ -186,11 +186,10 @@ export function demoSieveInputsForPreset(
       Math.max(sv.min ?? 0, Math.min(sv.max ?? 100, mid + ((((index * 7 + i * 3) % 9) - 4) / 4) * span * 0.32))
     );
     const retained = Math.max(0, ((prevPassing - passing) / 100) * total);
-    // Natural weighing: last digit varies, never a round 0 or 5.
+    // Natural weighing: last digit anything 0-9, not always round.
     let r = Math.round(retained);
     if (r > 0) {
-      r += ((index * 7 + i * 3) % 9) - 4;
-      if (r % 10 === 0 || r % 10 === 5) r += 1;
+      r += ((index * 7 + i * 3) % 11) - 5;
       if (r < 0) r = Math.round(retained) + 1;
     }
     out[`r_${sv.key}`] = String(r);
