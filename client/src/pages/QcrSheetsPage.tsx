@@ -462,6 +462,9 @@ export default function QcrSheetsPage() {
               : s.workItem === "PMC" ? pmcType
               : s.workItem === "Seal Coat" ? sealType
               : null;
+            if (inputs && s.row.code === "AGG-AIV" && s.workItem === "WMM") {
+              inputs = { ...inputs, spec_section: "MoRTH" };
+            }
             if (inputs && s.row.code === "MIX-BINDER") {
               const mix = s.workItem === "BT" ? "DBM" : s.workItem;
               inputs = { ...inputs, mix_type: mix, jmf_bc: inputs.jmf_bc };

@@ -149,9 +149,53 @@ function SheetBody(p: QcrSheetProps) {
     case "SOIL-LL": return <LlBody {...p} />;
     case "SOIL-PLPI": return <PlBody {...p} />;
     case "AGG-SIEVE": return <SieveBody {...p} />;
+    case "AGG-AIV": return <AivBody {...p} />;
     case "SOIL-GSA": return <GsaBody {...p} />;
     default: return <GenericBody {...p} />;
   }
+}
+
+function AivBody(p: QcrSheetProps) {
+  const { inputs, result, demoIndex } = p;
+  if (inputs?.spec_section !== "MoRTH" && !p.registerLabel?.includes("MoRTH")) {
+    return <GenericBody {...p} />;
+  }
+  const w1 = num(inputs?.w1), w2 = num(inputs?.w2);
+  const base = demoIndex ?? 0;
+  const rows = [0, 1, 2].map((i) => {
+    if (!inputs || !w1) return { i: i + 1, a: NaN, b: NaN, v: NaN };
+    const a = Math.round(w1 + ((base * 7 + i * 131) % 200) - 100);
+    const v0 = result ? num(result.formatted.aiv) : (w2 / w1) * 100;
+    const v = v0 + ((base + i * 3) % 5 - 2) * 0.4;
+    const b = Math.round((a * v) / 100);
+    return { i: i + 1, a, b, v: (b / a) * 100 };
+  });
+  const avg = rows.every((r) => !isNaN(r.v)) ? rows.reduce((x, r) => x + r.v, 0) / 3 : NaN;
+  return (
+    <>
+      <p className="text-sm mt-1 flex justify-between">
+        <span>Aggregate Size Taken For Test :-</span>
+        <b>Passing 12.5mm &amp; Retained on 10mm Sieve</b>
+      </p>
+      <QcrTable head={<>
+        <th className={th}>SAMPLE NO.</th>
+        <th className={th}>TOTAL OF DRY SAMPLE W1 (g)</th>
+        <th className={th}>Wt. Of Passing 2.36mm Sieve W2 (g)</th>
+        <th className={th}>Impact Value (%)</th>
+        <th className={th}>Avg.</th>
+      </>}>
+        {rows.map((r, idx) => (
+          <tr key={r.i}>
+            <td className={tdc}>{r.i}</td>
+            <td className={tdc}>{isNaN(r.a) ? "" : r.a}</td>
+            <td className={tdc}>{isNaN(r.b) ? "" : r.b}</td>
+            <td className={tdc}>{isNaN(r.v) ? "" : r.v.toFixed(2)}</td>
+            {idx === 0 && <td className={`${tdc} font-bold`} rowSpan={3}>{isNaN(avg) ? "" : avg.toFixed(2)}</td>}
+          </tr>
+        ))}
+      </QcrTable>
+    </>
+  );
 }
 
 function ProctorBody({ inputs, result }: QcrSheetProps) {
