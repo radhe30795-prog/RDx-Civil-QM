@@ -381,6 +381,7 @@ function SieveBody({ inputs, result, presetLabel, testedBy, witnessBy }: QcrShee
         Gradation: <b>{preset.label}</b>
         &nbsp;&nbsp; Weight of sample taken: <b>{inputs?.wt_total ?? "………"} gm</b>
       </p>
+      {preset.section === "MoRTH" ? (
       <QcrTable head={<>
         <th className={th}>Sieve Size (mm)</th>
         <th className={th}>Weight Retained</th>
@@ -410,6 +411,29 @@ function SieveBody({ inputs, result, presetLabel, testedBy, witnessBy }: QcrShee
           <td className={tdc}></td>
         </tr>
       </QcrTable>
+      ) : (
+      <QcrTable head={<>
+        <th className={th}>I. S. Sieve designation</th>
+        <th className={th}>Weight of sample retained (gm)</th>
+        <th className={th}>Percent of Wt. retained</th>
+        <th className={th}>Cumulative percent of Wt. retained (%)</th>
+        <th className={th}>Percentage of Wt. Passing</th>
+        <th className={th}>Prescribed Limits (Percentage of Wt. Passing)</th>
+      </>}>
+        {rows.map((r) => (
+          <tr key={r.sv.key}>
+            <td className={`${td} font-semibold`}>{sieveLabel(r.sv.key)}</td>
+            <td className={tdc}>{inputs ? r.retained : ""}</td>
+            <td className={tdc}>{f2(r.pctRet)}</td>
+            <td className={tdc}>{f2(r.cumPct)}</td>
+            <td className={`${tdc} font-bold`}>{isNaN(r.passing) ? "" : r.passing.toFixed(1)}</td>
+            <td className={tdc}>
+              {(r.sv.min ?? 0) === (r.sv.max ?? 100) ? r.sv.min : `${r.sv.min ?? 0} – ${r.sv.max ?? 100}`}
+            </td>
+          </tr>
+        ))}
+      </QcrTable>
+      )}
       <p className="text-[11px] text-slate-500 mt-1">Prescribed limits: {preset.source}</p>
       <div>
       <QcrGraph smooth
