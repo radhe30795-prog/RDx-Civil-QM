@@ -215,11 +215,20 @@ export default function QcrSheetsPage() {
             <input type="number" className="qm-input" value={gsbQty}
               onChange={(e) => setGsbQty(e.target.value)} placeholder="e.g. 3000" />
             <select className="qm-input mt-1" value={gsbGrade} onChange={(e) => setGsbGrade(e.target.value)}>
-              {presetsForSection("PMGSY")
-                .filter((x) => x.id.startsWith("pmgsy-gsb"))
-                .map((x) => (
-                  <option key={x.id} value={x.id}>{x.label}</option>
-                ))}
+              <optgroup label="PMGSY">
+                {presetsForSection("PMGSY")
+                  .filter((x) => x.id.startsWith("pmgsy-gsb"))
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>{x.label}</option>
+                  ))}
+              </optgroup>
+              <optgroup label="MoRTH">
+                {presetsForSection("MoRTH")
+                  .filter((x) => /^gsb[1-6]$/.test(x.id))
+                  .map((x) => (
+                    <option key={x.id} value={x.id}>{x.label}</option>
+                  ))}
+              </optgroup>
             </select>
           </div>
           <div>
