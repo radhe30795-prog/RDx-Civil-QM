@@ -1,4 +1,4 @@
-import { presetsForSection, type GradationPreset } from "./gradationPresets";
+import { presetsForSection, SIEVE_CATALOG, type GradationPreset } from "./gradationPresets";
 
 /**
  * DEMO sample readings for QCR sheet preview / training.
@@ -151,7 +151,7 @@ export function demoSievePreset(): GradationPreset | undefined {
   );
 }
 
-/** Retained weights (5000 g sample) giving mid-envelope % passing. */
+/** Retained weights giving mid-envelope % passing, realistic sample wt. */
 export function demoSieveInputs(index: number): Record<string, string> | null {
   const preset = demoSievePreset();
   if (!preset) return null;
@@ -161,8 +161,15 @@ export function demoSieveInputs(index: number): Record<string, string> | null {
 export function demoSieveInputsForPreset(
   preset: GradationPreset, index: number
 ): Record<string, string> {
-  const total0 = 5000; void total0;
-  const total = 5000;
+  // Realistic sample weight by top sieve size: coarse GSB/WMM layers
+  // are tested on 30-80 kg samples, fine mixes on smaller samples.
+  const topMm = Math.max(...preset.sieves.map((sv) => {
+    const c = SIEVE_CATALOG.find((x) => x.key === sv.key);
+    return c ? c.mm : 0;
+  }));
+  const baseKg = topMm >= 75 ? 60 : topMm >= 53 ? 50 : topMm >= 37.5 ? 40
+    : topMm >= 26.5 ? 30 : topMm >= 19 ? 15 : topMm >= 13.2 ? 10 : 5;
+  const total = Math.round((baseKg + ((index * 3) % 5) - 2) * 1000);
   const out: Record<string, string> = {
     spec_section: preset.section === "MoRTH" ? "MoRTH" : "PMGSY",
     preset: preset.label,
