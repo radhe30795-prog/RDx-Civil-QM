@@ -72,6 +72,8 @@ export default function QcrSheetsPage() {
   const [gsbQty, setGsbQty] = useState("");
   const [gsbGrade, setGsbGrade] = useState("pmgsy-gsb2");
   const [mssType, setMssType] = useState("pmgsy-mss-a");
+  const [pmcType, setPmcType] = useState("pmgsy-ogpc");
+  const [sealType, setSealType] = useState("pmgsy-seal-a");
   const [gsbArea, setGsbArea] = useState("");
   const [wmmQty, setWmmQty] = useState("");
   const [wmmArea, setWmmArea] = useState("");
@@ -256,19 +258,39 @@ export default function QcrSheetsPage() {
             <input type="number" className="qm-input" value={mssArea}
               onChange={(e) => setMssArea(e.target.value)} placeholder="Gradation" />
             <select className="qm-input mt-1" value={mssType} onChange={(e) => setMssType(e.target.value)}>
-              <option value="pmgsy-mss-a">MSS Type A — PMGSY Table 500.11</option>
-              <option value="pmgsy-mss-b">MSS Type B — PMGSY Table 500.11</option>
+              <optgroup label="PMGSY">
+                <option value="pmgsy-mss-a">MSS Type A — PMGSY Table 500.11</option>
+                <option value="pmgsy-mss-b">MSS Type B — PMGSY Table 500.11</option>
+              </optgroup>
+              <optgroup label="MoRTH">
+                <option value="morth-mss-a">MSS Type A — MoRTH Clause 513</option>
+                <option value="morth-mss-b">MSS Type B — MoRTH Clause 513</option>
+              </optgroup>
             </select>
           </div>
           <div>
             <label className="qm-label">PMC area (sqm)</label>
             <input type="number" className="qm-input" value={pmcArea}
               onChange={(e) => setPmcArea(e.target.value)} placeholder="Premix carpet" />
+            <select className="qm-input mt-1" value={pmcType} onChange={(e) => setPmcType(e.target.value)}>
+              <option value="pmgsy-ogpc">OGPC — PMGSY Clause 506</option>
+              <option value="ogpc">OGPC — MoRTH</option>
+            </select>
           </div>
           <div>
             <label className="qm-label">Seal Coat area (sqm)</label>
             <input type="number" className="qm-input" value={sealArea}
               onChange={(e) => setSealArea(e.target.value)} placeholder="Gradation" />
+            <select className="qm-input mt-1" value={sealType} onChange={(e) => setSealType(e.target.value)}>
+              <optgroup label="PMGSY">
+                <option value="pmgsy-seal-a">Seal Coat Type A — PMGSY Clause 508</option>
+                <option value="pmgsy-seal-b">Seal Coat Type B — PMGSY Clause 508</option>
+              </optgroup>
+              <optgroup label="MoRTH">
+                <option value="seal-a">Seal Coat Type A — MoRTH (11.2 mm)</option>
+                <option value="seal-b">Seal Coat Type B — MoRTH (13.2 mm)</option>
+              </optgroup>
+            </select>
           </div>
           <div>
             <label className="qm-label">GSB area (sqm)</label>
@@ -437,8 +459,8 @@ export default function QcrSheetsPage() {
               s.workItem === "GSB" ? gsbGrade
               : s.workItem === "WMM" ? "wmm"
               : s.workItem === "MSS" ? mssType
-              : s.workItem === "PMC" ? "pmgsy-ogpc"
-              : s.workItem === "Seal Coat" ? "pmgsy-seal-a"
+              : s.workItem === "PMC" ? pmcType
+              : s.workItem === "Seal Coat" ? sealType
               : null;
             if (inputs && s.row.code === "MIX-BINDER") {
               const mix = s.workItem === "BT" ? "DBM" : s.workItem;
