@@ -382,25 +382,33 @@ function SieveBody({ inputs, result, presetLabel, testedBy, witnessBy }: QcrShee
         &nbsp;&nbsp; Weight of sample taken: <b>{inputs?.wt_total ?? "………"} gm</b>
       </p>
       <QcrTable head={<>
-        <th className={th}>I. S. Sieve designation</th>
-        <th className={th}>Weight of sample retained (gm)</th>
-        <th className={th}>Percent of Wt. retained</th>
-        <th className={th}>Cumulative percent of Wt. retained (%)</th>
-        <th className={th}>Percentage of Wt. Passing</th>
-        <th className={th}>Prescribed Limits (Percentage of Wt. Passing)</th>
+        <th className={th}>Sieve Size (mm)</th>
+        <th className={th}>Weight Retained</th>
+        <th className={th}>Cumulative Retained</th>
+        <th className={th}>% of Retained</th>
+        <th className={th}>% of Passing</th>
+        <th className={th}>Sp. Limit</th>
       </>}>
-        {rows.map((r) => (
+        {rows.map((r, idx) => (
           <tr key={r.sv.key}>
             <td className={`${td} font-semibold`}>{sieveLabel(r.sv.key)}</td>
             <td className={tdc}>{inputs ? r.retained : ""}</td>
-            <td className={tdc}>{f2(r.pctRet)}</td>
+            <td className={tdc}>{inputs && total ? Math.round((r.cumPct / 100) * total) : ""}</td>
             <td className={tdc}>{f2(r.cumPct)}</td>
             <td className={`${tdc} font-bold`}>{isNaN(r.passing) ? "" : r.passing.toFixed(1)}</td>
             <td className={tdc}>
-              {(r.sv.min ?? 0) === (r.sv.max ?? 100) ? r.sv.min : `${r.sv.min ?? 0} – ${r.sv.max ?? 100}`}
+              {(r.sv.min ?? 0) === (r.sv.max ?? 100) ? `${r.sv.min}%` : `${r.sv.min ?? 0}-${r.sv.max ?? 100} %`}
             </td>
           </tr>
         ))}
+        <tr>
+          <td className={`${td} font-semibold`}>Pan</td>
+          <td className={tdc}>{inputs && total ? Math.max(0, Math.round(total - rows.reduce((a, r) => a + r.retained, 0))) : ""}</td>
+          <td className={tdc}>{inputs && total ? Math.round(total) : ""}</td>
+          <td className={tdc}>{inputs && total ? "100.00" : ""}</td>
+          <td className={tdc}></td>
+          <td className={tdc}></td>
+        </tr>
       </QcrTable>
       <p className="text-[11px] text-slate-500 mt-1">Prescribed limits: {preset.source}</p>
       <div>
