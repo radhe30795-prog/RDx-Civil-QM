@@ -72,7 +72,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
 
       {/* Input fields */}
       <div className="qm-card space-y-3">
-        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Test readings</h3>
+        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">2. Test Readings</h3>
         {def.gradationPresets && (
           <p className="text-xs text-slate-500">
             Envelope: {(() => {
@@ -138,6 +138,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
               <input
                 className="qm-input"
                 type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
+                inputMode={f.type === "number" ? "decimal" : undefined}
                 inputMode={f.type === "number" ? "decimal" : undefined}
                 step="any"
                 value={inputs[f.key] ?? ""}
