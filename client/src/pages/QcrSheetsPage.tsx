@@ -101,6 +101,8 @@ export default function QcrSheetsPage() {
   const [selectedTest, setSelectedTest] = useState("ALL");
   const [step, setStep] = useState(1);
   const [bitLayers, setBitLayers] = useState<Record<string, boolean>>({});
+  const [bitQty, setBitQty] = useState<Record<string, string>>({});
+  const [bitArea, setBitArea] = useState<Record<string, string>>({});
   const [reportMode, setReportMode] = useState<"combined" | "individual">("combined");
   const [selectedLayer, setSelectedLayer] = useState("ALL");
   const [demoSeed, setDemoSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -115,6 +117,7 @@ export default function QcrSheetsPage() {
       w === "Earthwork" ? (u === "sqm" ? parseFloat(ewArea) || 0 : parseFloat(ewQty) || 0)
       : w === "WMM" ? (u === "sqm" ? parseFloat(wmmArea) || 0 : parseFloat(wmmQty) || 0)
       : w === "BT" ? parseFloat(btArea) || 0
+      : w.startsWith("BM") || w.startsWith("DBM") || w.startsWith("BC") ? parseFloat(bitArea[Object.keys(bitArea).find((k) => k.startsWith(w)) || ""] || "") || 0
       : w === "Concrete" ? parseFloat(concQty) || 0
       : w === "MSS" ? parseFloat(mssArea) || 0
       : w === "PMC" ? parseFloat(pmcArea) || 0
@@ -135,6 +138,8 @@ export default function QcrSheetsPage() {
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmQty) || 0, "cum")) },
       { workItem: "WMM", rows: adjust("WMM", getPlannerRows("WMM", parseFloat(wmmArea) || 0, "sqm")) },
       { workItem: "BT", rows: adjust("BT", getPlannerRows("BT", parseFloat(btArea) || 0, "sqm")) },
+      ...["BM", "DBM", "BC"].filter((l) => Object.keys(bitLayers).some((k) => k.startsWith(l) && bitLayers[k]))
+        .map((l) => ({ workItem: l, rows: adjust(l, getPlannerRows("BT", parseFloat(bitArea[Object.keys(bitArea).find((k) => k.startsWith(l)) || ""] || "") || 0, "sqm")) })),
       { workItem: "Concrete", rows: adjust("Concrete", getPlannerRows("Concrete", parseFloat(concQty) || 0, "cum")) },
       { workItem: "MSS", rows: adjust("MSS", getPlannerRows("MSS", parseFloat(mssArea) || 0, "sqm")) },
       { workItem: "PMC", rows: adjust("PMC", getPlannerRows("PMC", parseFloat(pmcArea) || 0, "sqm")) },
@@ -159,7 +164,7 @@ export default function QcrSheetsPage() {
       }
     }
     return out;
-  }, [generated, ewQty, ewArea, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, mssArea, pmcArea, sealArea, freqOverride]);
+  }, [generated, ewQty, ewArea, gsbQty, gsbArea, wmmQty, wmmArea, btArea, concQty, mssArea, pmcArea, sealArea, freqOverride, bitLayers, bitArea]);
 
   const summary = useMemo(() => {
     const m = new Map<string, { row: PlannerRow; workItem: string; count: number }>();
@@ -239,8 +244,10 @@ export default function QcrSheetsPage() {
               </label>
               {bitLayers[x] && (
                 <div className="grid grid-cols-2 gap-2 mt-2">
-                  <input type="number" className="qm-input" placeholder="Quantity (Cum)" />
-                  <input type="number" className="qm-input" placeholder="Area (Sqm)" />
+                  <input type="number" className="qm-input" placeholder="Quantity (Cum)"
+                    value={bitQty[x] || ""} onChange={(e) => setBitQty({ ...bitQty, [x]: e.target.value })} />
+                  <input type="number" className="qm-input" placeholder="Area (Sqm)"
+                    value={bitArea[x] || ""} onChange={(e) => setBitArea({ ...bitArea, [x]: e.target.value })} />
                 </div>
               )}
             </div>
