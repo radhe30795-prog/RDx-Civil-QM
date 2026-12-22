@@ -37,11 +37,18 @@ export default function ProjectsPage() {
               <div className="text-xs text-slate-500">
                 {[p.packageNo, p.client, p.location].filter(Boolean).join(" • ")}
               </div>
-              <div className="text-xs mt-1 font-semibold text-[#142B4A]">
-                {(entries || []).filter((e: any) => e.projectId === p.id).length} test(s)
-                {(entries || []).some((e: any) => e.projectId === p.id) &&
-                  ` • Last: ${String((entries || []).filter((e: any) => e.projectId === p.id)[0]?.testDate || "").slice(0, 10)}`}
-              </div>
+              {(() => {
+                const pe = (entries || []).filter((e: any) => e.projectId === p.id);
+                return (
+                  <div className="flex flex-wrap gap-1.5 mt-2 text-[11px] font-bold">
+                    <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">{pe.length} Tests</span>
+                    <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Pass {pe.filter((e: any) => e.status === "Pass").length}</span>
+                    <span className="bg-red-100 text-red-800 px-2 py-0.5 rounded-full">Fail {pe.filter((e: any) => e.status === "Fail").length}</span>
+                    <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Pending {pe.filter((e: any) => e.status === "Pending").length}</span>
+                    {pe.length > 0 && <span className="text-slate-500 px-1 py-0.5">Last: {String(pe[0]?.testDate || "").slice(0, 10)}</span>}
+                  </div>
+                );
+              })()}
             </div>
             <button
               className="text-red-500 p-2"
@@ -57,7 +64,11 @@ export default function ProjectsPage() {
           </div>
         ))}
         {(projects || []).length === 0 && !isLoading && (
-          <p className="text-sm text-slate-400 text-center py-6">No projects yet.</p>
+          <div className="qm-card text-center py-8">
+            <div className="text-4xl mb-2">📁</div>
+            <p className="font-bold">No Projects Added Yet</p>
+            <button className="qm-btn qm-btn-primary mt-3" onClick={() => setShow(true)}>Add Your First Project</button>
+          </div>
         )}
       </div>
 

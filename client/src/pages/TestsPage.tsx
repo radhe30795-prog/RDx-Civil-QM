@@ -20,11 +20,12 @@ const CAT_ICONS: Record<string, string> = {
 export default function TestsPage() {
   const [specMode] = useSpecMode();
   const [cat, setCat] = useState<TestCategory | "All">("All");
+  const [search, setSearch] = useState("");
   const { data: masters, isLoading } = trpc.testMasters.list.useQuery(
     cat === "All" ? {} : { category: cat }
   );
 
-  const shown =
+  const shownAll =
     masters && masters.length > 0
       ? masters
       : cat === "All"
@@ -34,6 +35,10 @@ export default function TestsPage() {
       : getTestsByCategory(cat as TestCategory).map((d) => ({
           code: d.code, name: d.name, category: d.category, isCode: d.isCode,
         }));
+
+  const shown = shownAll.filter((t: any) =>
+    !search || (t.name + " " + (t.isCode || "")).toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="space-y-3">
@@ -46,6 +51,8 @@ export default function TestsPage() {
           : "MoRTH section — highway specifications. Sieve analysis opens with MoRTH gradings."}
       </p>
 
+      <input className="qm-input" placeholder="Search test name / IS code"
+        value={search} onChange={(e) => setSearch(e.target.value)} />
       {/* Category chips */}
       <div className="flex gap-2 overflow-x-auto pb-1 no-print">
         {(["All", ...CATEGORIES] as const).map((c) => (
