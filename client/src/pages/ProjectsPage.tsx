@@ -52,7 +52,7 @@ export default function ProjectsPage() {
               {(() => {
                 const pe = (entries || []).filter((e: any) => e.projectId === p.id);
                 return (
-                  <div className="flex flex-wrap gap-1.5 mt-2 text-[11px] font-bold">
+                  <div className="flex flex-nowrap gap-1 mt-2 text-[10px] font-bold whitespace-nowrap">
                     <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">{pe.length} Tests</span>
                     <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Pass {pe.filter((e: any) => e.status === "Pass").length}</span>
                     <span className="bg-red-100 text-red-800 px-2 py-0.5 rounded-full">Fail {pe.filter((e: any) => e.status === "Fail").length}</span>
