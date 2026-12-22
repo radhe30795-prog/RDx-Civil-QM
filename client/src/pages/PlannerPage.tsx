@@ -45,7 +45,7 @@ export default function PlannerPage() {
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-bold flex items-center gap-2">
+      <h2 className="text-xl font-black text-[#142B4A] flex items-center gap-2">
         <Calculator size={20} /> Test Planner
       </h2>
       <p className="text-xs text-slate-500 -mt-2">

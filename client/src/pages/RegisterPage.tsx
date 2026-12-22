@@ -66,7 +66,7 @@ export default function RegisterPage() {
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-bold">Test Register</h2>
+      <h2 className="text-xl font-black text-[#142B4A]">Test Register</h2>
 
       {/* Filters */}
       <div className="qm-card space-y-2 no-print">

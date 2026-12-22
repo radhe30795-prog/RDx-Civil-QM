@@ -103,7 +103,7 @@ export default function CalculatorPage() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold flex items-center gap-2">
+        <h2 className="text-xl font-black text-[#142B4A] flex items-center gap-2">
           <Calculator size={20} /> Consumption Statement
         </h2>
         <button className="qm-btn !py-2 text-sm bg-white border-2 border-slate-200" onClick={() => setShowSettings(!showSettings)}>
