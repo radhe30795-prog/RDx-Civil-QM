@@ -98,6 +98,8 @@ export default function QcrSheetsPage() {
   });
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
+  const [selectedTest, setSelectedTest] = useState("ALL");
+  const [demoSeed, setDemoSeed] = useState(() => Math.floor(Math.random() * 100000));
 
   const projectName =
     (projects || []).find((p: any) => String(p.id) === projectId)?.name || road;
@@ -164,6 +166,8 @@ export default function QcrSheetsPage() {
     }
     return [...m.values()];
   }, [sheets]);
+
+  const visibleSheets = selectedTest === "ALL" ? sheets : sheets.filter((x) => x.row.code === selectedTest);
 
   return (
     <div className="space-y-3">
@@ -348,7 +352,7 @@ export default function QcrSheetsPage() {
             </>
           )}
         </div>
-        <button className="qm-btn qm-btn-primary w-full" onClick={() => setGenerated(true)}>
+        <button className="qm-btn qm-btn-primary w-full" onClick={() => { setGenerated(true); setDemoSeed(Math.floor(Math.random() * 100000)); setCurrent(0); }}>
           <FileStack size={18} /> Generate Sheets
         </button>
       </div>
@@ -362,8 +366,26 @@ export default function QcrSheetsPage() {
       {sheets.length > 0 && (
         <>
           <div className="qm-card no-print">
+            <label className="qm-label">Which test report do you want?</label>
+            <select className="qm-input" value={selectedTest}
+              onChange={(e) => { setSelectedTest(e.target.value); setCurrent(0); }}>
+              <option value="ALL">All tests ({sheets.length} sheets)</option>
+              {[...new Map(sheets.map((x) => [x.row.code, x])).values()].map((x) => (
+                <option key={x.row.code} value={x.row.code}>
+                  {x.row.name} — {sheets.filter((y) => y.row.code === x.row.code).length} sheet(s)
+                </option>
+              ))}
+            </select>
+            {mode === "demo" && (
+              <button className="qm-btn w-full mt-2 bg-amber-500 text-white"
+                onClick={() => setDemoSeed(Math.floor(Math.random() * 100000))}>
+                New Demo Values (different report every time)
+              </button>
+            )}
+          </div>
+          <div className="qm-card no-print">
             <h3 className="font-bold text-sm uppercase tracking-wide text-slate-600 mb-2">
-              Total {sheets.length} sheets
+              Total {visibleSheets.length} sheets
             </h3>
             <p className="text-xs text-slate-500 mb-2">
               Frequency can be edited as per project QAP/specification — sheets recalculate instantly.
@@ -414,25 +436,25 @@ export default function QcrSheetsPage() {
               <input
                 type="range"
                 min={0}
-                max={sheets.length - 1}
-                value={Math.min(current, sheets.length - 1)}
+                max={visibleSheets.length - 1}
+                value={Math.min(current, visibleSheets.length - 1)}
                 onChange={(e) => setCurrent(parseInt(e.target.value))}
                 className="flex-1 accent-[#1e3a5f]"
                 aria-label="Sheet slider"
               />
               <button
                 className="qm-btn !px-3 bg-white border-2 border-slate-200 text-slate-700 disabled:opacity-40"
-                disabled={current >= sheets.length - 1}
-                onClick={() => setCurrent(Math.min(sheets.length - 1, current + 1))}
+                disabled={current >= visibleSheets.length - 1}
+                onClick={() => setCurrent(Math.min(visibleSheets.length - 1, current + 1))}
                 aria-label="Next sheet"
               >
                 <ChevronRight size={20} />
               </button>
             </div>
             <p className="text-center text-xs font-bold text-slate-600 mt-1">
-              Sheet {Math.min(current, sheets.length - 1) + 1} / {sheets.length}
-              {" — "}{sheets[Math.min(current, sheets.length - 1)]?.row.name}
-              {" ("}{sheets[Math.min(current, sheets.length - 1)]?.sampleNo}{")"}
+              Sheet {Math.min(current, visibleSheets.length - 1) + 1} / {visibleSheets.length}
+              {" — "}{visibleSheets[Math.min(current, visibleSheets.length - 1)]?.row.name}
+              {" ("}{visibleSheets[Math.min(current, visibleSheets.length - 1)]?.sampleNo}{")"}
             </p>
           </div>
           <div className="fixed right-3 bottom-24 z-20 flex flex-col gap-2 no-print">
@@ -451,10 +473,10 @@ export default function QcrSheetsPage() {
               <ChevronDown size={22} />
             </button>
           </div>
-          {sheets.map((s, i) => {
+          {visibleSheets.map((s, i) => {
             const def = getTestDef(s.row.code);
             if (!def) return null;
-            let inputs = mode === "demo" ? demoInputs(s.row.code, s.index, demoCompactionRef) : null;
+            let inputs = mode === "demo" ? demoInputs(s.row.code, s.index + demoSeed, demoCompactionRef) : null;
             const presetId =
               s.workItem === "GSB" ? gsbGrade
               : s.workItem === "WMM" ? "wmm"
@@ -472,7 +494,7 @@ export default function QcrSheetsPage() {
             if (inputs && presetId && s.row.code === "AGG-SIEVE") {
               const pr = [...presetsForSection("PMGSY"), ...presetsForSection("MoRTH")]
                 .find((x) => x.id === presetId);
-              if (pr) inputs = demoSieveInputsForPreset(pr, s.index);
+              if (pr) inputs = demoSieveInputsForPreset(pr, s.index + demoSeed);
             }
             return (
               <div key={i} className={i === Math.min(current, sheets.length - 1) ? "" : "hidden print:block"}>
@@ -485,7 +507,7 @@ export default function QcrSheetsPage() {
                 layer={layerFor(s.workItem)}
                 inputs={inputs}
                 result={inputs ? computeTest(def, inputs) : null}
-                demoIndex={mode === "demo" ? s.index : undefined}
+                demoIndex={mode === "demo" ? s.index + demoSeed : undefined}
                 watermark={mode === "demo"}
                 presetLabel={
                   s.row.code === "AGG-SIEVE" && presetId
