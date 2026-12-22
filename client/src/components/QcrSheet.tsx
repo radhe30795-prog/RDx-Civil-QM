@@ -48,7 +48,11 @@ export default function QcrSheet(p: QcrSheetProps) {
   const blank = inputs === null;
   const title = TITLES[def.code] || `${def.name} (${def.isCode})`;
   const mainLimit = def.limits[0];
-  const mainValue = mainLimit && result ? result.formatted[mainLimit.targetKey] : undefined;
+  const mainValue = result
+    ? (mainLimit ? result.formatted[mainLimit.targetKey] : undefined) ??
+      result.formatted["mdd"] ?? result.formatted["aiv"] ?? result.formatted["fi"] ??
+      Object.values(result.formatted)[0]
+    : undefined;
   const conforms =
     result?.status === "Pass" ? "Yes" : result?.status === "Fail" ? "No" : "";
 

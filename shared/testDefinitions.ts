@@ -568,10 +568,10 @@ const aggImpact: TestDefinition = {
     n("w2", "Weight passing 2.36 mm (W2)", "g"),
   ],
   calcs: [
-    { key: "aiv", label: "Aggregate Impact Value", unit: "%", decimals: 1, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
+    { key: "aiv", label: "Aggregate Impact Value", unit: "%", decimals: 2, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
   ],
   limits: [
-    { targetKey: "aiv", label: "Impact Value", max: 30, note: "MoRTH wearing course: ≤ 30%" },
+    { targetKey: "aiv", label: "Impact Value", max: 30, note: "MoRTH WMM/base course: ≤ 30% (verify project QAP)" },
   ],
 };
 
@@ -627,7 +627,7 @@ const aggFlakiness: TestDefinition = {
     n("w2", "Weight passing flakiness sieves (W2)", "g"),
   ],
   calcs: [
-    { key: "fi", label: "Flakiness Index", unit: "%", decimals: 1, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
+    { key: "fi", label: "Flakiness Index", unit: "%", decimals: 2, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
   ],
   limits: [
     { targetKey: "fi", label: "Flakiness Index", max: 25, note: "MoRTH: ≤ 25%" },
@@ -645,7 +645,7 @@ const aggElongation: TestDefinition = {
     n("w2", "Weight retained on elongation sieves (W2)", "g"),
   ],
   calcs: [
-    { key: "ei", label: "Elongation Index", unit: "%", decimals: 1, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
+    { key: "ei", label: "Elongation Index", unit: "%", decimals: 2, formula: g => { const w=g.num("w1"); return w>0 ? g.num("w2")/w*100 : null; } },
   ],
   limits: [
     { targetKey: "ei", label: "Elongation Index", max: 25, note: "MoRTH: ≤ 25%" },
