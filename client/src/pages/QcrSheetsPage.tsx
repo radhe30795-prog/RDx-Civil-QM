@@ -100,6 +100,7 @@ export default function QcrSheetsPage() {
   const [current, setCurrent] = useState(0);
   const [selectedTest, setSelectedTest] = useState("ALL");
   const [step, setStep] = useState(1);
+  const [bitLayers, setBitLayers] = useState<Record<string, boolean>>({});
   const [reportMode, setReportMode] = useState<"combined" | "individual">("combined");
   const [selectedLayer, setSelectedLayer] = useState("ALL");
   const [demoSeed, setDemoSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -228,10 +229,26 @@ export default function QcrSheetsPage() {
         </>)}
         {step === 2 && (<>
         <h3 className="font-bold text-sm uppercase text-[#142B4A] pt-2">Step 02 — Construction Works</h3>
-        <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
-          {["BM — Bituminous Macadam","DBM — Dense Bituminous Macadam","BC — Bituminous Concrete","Prime Coat","Tack Coat"].map((x) => (
-            <span key={x} className="bg-slate-50 border border-slate-200 rounded-lg px-1 py-2">{x}</span>
+        <div className="space-y-2">
+          {["BM — Bituminous Macadam","DBM — Dense Bituminous Macadam","BC — Bituminous Concrete"].map((x) => (
+            <div key={x} className={`border-2 rounded-xl p-2 ${bitLayers[x] ? "border-[#2563EB] bg-blue-50" : "border-slate-200 bg-slate-50"}`}>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                <input type="checkbox" checked={!!bitLayers[x]}
+                  onChange={(e) => setBitLayers({ ...bitLayers, [x]: e.target.checked })} />
+                {x} {bitLayers[x] ? "• Selected" : ""}
+              </label>
+              {bitLayers[x] && (
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <input type="number" className="qm-input" placeholder="Quantity (Cum)" />
+                  <input type="number" className="qm-input" placeholder="Area (Sqm)" />
+                </div>
+              )}
+            </div>
           ))}
+          <div className="grid grid-cols-2 gap-2 text-center text-[11px] font-bold">
+            <span className="bg-slate-50 border border-slate-200 rounded-lg px-1 py-2">Prime Coat</span>
+            <span className="bg-slate-50 border border-slate-200 rounded-lg px-1 py-2">Tack Coat</span>
+          </div>
         </div>
         <p className="text-[11px] text-slate-500">BM / DBM / BC / Prime / Tack — alag layer cards (UI preview, calculation abhi BT area se hi chalega).</p>
         <div className="grid grid-cols-2 gap-2">
