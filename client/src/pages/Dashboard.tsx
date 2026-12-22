@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [specMode, setSpecMode] = useSpecMode();
   const { data: stats, refetch, isLoading } = trpc.dashboard.stats.useQuery({});
   const { data: projects } = trpc.projects.list.useQuery();
+  const { data: recent } = trpc.entries.list.useQuery({ limit: 5 });
   const createEntry = trpc.entries.create.useMutation();
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
@@ -79,42 +80,42 @@ export default function Dashboard() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="qm-card">
+        <button className="qm-card text-left" onClick={() => navigate("/register")}>
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <FlaskConical size={14} /> Total tests
           </div>
           <div className="text-2xl font-bold mt-1">{isLoading ? "…" : stats?.total ?? 0}</div>
-        </div>
-        <div className="qm-card">
+        </button>
+        <button className="qm-card text-left" onClick={() => navigate("/projects")}>
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <FolderKanban size={14} /> Total Projects / Sites
           </div>
           <div className="text-2xl font-bold mt-1 text-[#142B4A]">{(projects || []).length}</div>
-        </div>
-        <div className="qm-card">
+        </button>
+        <button className="qm-card text-left" onClick={() => navigate("/register?status=Pending")}>
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <Clock size={14} /> Pending
           </div>
           <div className="text-2xl font-bold mt-1 text-orange-500">{stats?.pending ?? 0}</div>
-        </div>
+        </button>
         <div className="qm-card">
           <div className="text-slate-500 text-xs font-semibold uppercase">Pass %</div>
           <div className="text-2xl font-bold mt-1 text-emerald-600">
             {isLoading ? "…" : `${stats?.passPct ?? 0}%`}
           </div>
         </div>
-        <div className="qm-card">
+        <button className="qm-card text-left" onClick={() => navigate("/register?status=Pass")}>
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <CheckCircle2 size={14} /> Passed
           </div>
           <div className="text-2xl font-bold mt-1 text-emerald-600">{stats?.pass ?? 0}</div>
-        </div>
-        <div className="qm-card">
+        </button>
+        <button className="qm-card text-left" onClick={() => navigate("/register?status=Fail")}>
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <XCircle size={14} /> Failed
           </div>
           <div className="text-2xl font-bold mt-1 text-red-600">{stats?.fail ?? 0}</div>
-        </div>
+        </button>
       </div>
 
       {(stats?.pending ?? 0) > 0 && (
@@ -142,7 +143,7 @@ export default function Dashboard() {
         </h3>
         <div className="space-y-2">
           {(stats?.byCategory || []).map((c: any) => (
-            <div key={c.category} className="flex items-center justify-between text-sm">
+            <button key={c.category} className="flex w-full items-center justify-between text-sm py-1" onClick={() => navigate(`/register?category=${encodeURIComponent(c.category)}`)}>
               <span className="font-medium">{c.category}</span>
               <span className="text-slate-500">
                 <span className="text-emerald-600 font-bold">{c.pass}</span>
@@ -150,11 +151,34 @@ export default function Dashboard() {
                 <span className="text-red-600 font-bold">{c.fail}</span>
                 <span className="text-slate-400"> / {c.total}</span>
               </span>
-            </div>
+            </button>
           ))}
           {(stats?.byCategory || []).length === 0 && (
             <p className="text-sm text-slate-400">No tests recorded yet.</p>
           )}
+        </div>
+      </div>
+
+      {/* Recent test records */}
+      <div className="qm-card">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="font-bold text-sm uppercase tracking-wide text-slate-600">Recent Test Records</h3>
+          <button className="text-xs font-bold text-[#2563EB]" onClick={() => navigate("/register")}>View All</button>
+        </div>
+        <div className="space-y-2">
+          {(recent || []).map((r: any) => (
+            <button key={r.id} className="flex w-full items-center justify-between text-left text-sm py-1"
+              onClick={() => navigate(`/report/${r.id}`)}>
+              <span>
+                <span className="font-semibold block">{r.master?.name || r.testCode}</span>
+                <span className="text-xs text-slate-500">{r.sampleId || ""} {r.chainage || ""} {r.testDate || ""}</span>
+              </span>
+              <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${r.status === "Pass" ? "bg-emerald-100 text-emerald-700" : r.status === "Fail" ? "bg-red-100 text-red-700" : "bg-orange-100 text-orange-700"}`}>
+                {(r.status || "Pending").toUpperCase()}
+              </span>
+            </button>
+          ))}
+          {(recent || []).length === 0 && <p className="text-sm text-slate-400">No tests recorded yet.</p>}
         </div>
       </div>
 

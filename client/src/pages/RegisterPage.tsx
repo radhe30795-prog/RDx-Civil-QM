@@ -19,7 +19,10 @@ const STATUS_STYLE: Record<string, string> = {
 
 export default function RegisterPage() {
   const { data: projects } = trpc.projects.list.useQuery();
-  const [f, setF] = useState({ projectId: "", category: "", status: "", from: "", to: "", search: "", layer: "" });
+  const [f, setF] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    return { projectId: q.get("projectId") || "", category: q.get("category") || "", status: q.get("status") || "", from: "", to: "", search: "", layer: "" };
+  });
 
   const { data: rows, refetch, isLoading } = trpc.entries.list.useQuery({
     projectId: f.projectId ? parseInt(f.projectId) : undefined,
