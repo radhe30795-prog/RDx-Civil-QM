@@ -139,7 +139,6 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
                 className="qm-input"
                 type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
                 inputMode={f.type === "number" ? "decimal" : undefined}
-                inputMode={f.type === "number" ? "decimal" : undefined}
                 step="any"
                 value={inputs[f.key] ?? ""}
                 placeholder={f.placeholder}
