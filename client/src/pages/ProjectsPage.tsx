@@ -16,6 +16,7 @@ export default function ProjectsPage() {
   const [editId, setEditId] = useState<number | null>(null);
   const remove = trpc.projects.delete.useMutation();
   const [show, setShow] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
   const [form, setForm] = useState({ name: "", packageNo: "", client: "", location: "" });
 
   const save = async () => {
@@ -56,7 +57,7 @@ export default function ProjectsPage() {
                     <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Pass {pe.filter((e: any) => e.status === "Pass").length}</span>
                     <span className="bg-red-100 text-red-800 px-2 py-0.5 rounded-full">Fail {pe.filter((e: any) => e.status === "Fail").length}</span>
                     <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Pending {pe.filter((e: any) => e.status === "Pending").length}</span>
-                    {pe.length > 0 && <span className="text-slate-500 px-1 py-0.5">Last: {String(pe[0]?.testDate || "").slice(0, 10)}</span>}
+                    {pe.length > 0 && <span className="text-slate-500 px-1 py-0.5">Last: {pe.map((e: any) => String(e.testDate || "").slice(0, 10)).filter(Boolean).sort().slice(-1)[0] || "—"}</span>}
                   </div>
                 );
               })()}
@@ -69,12 +70,8 @@ export default function ProjectsPage() {
             </button>
             <button
               className="text-red-500 p-2"
-              onClick={async () => {
-                if (confirm(`Delete project "${p.name}"?`)) {
-                  await remove.mutateAsync({ id: p.id });
-                  refetch();
-                }
-              }}
+              aria-label="Delete project"
+              onClick={() => setDeleteTarget(p)}
             >
               <Trash2 size={18} />
             </button>
@@ -93,7 +90,7 @@ export default function ProjectsPage() {
         <div className="fixed inset-0 bg-black/50 z-20 flex items-end justify-center">
           <div className="bg-white w-full max-w-md rounded-t-2xl p-4 space-y-3 pb-8">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-lg">New Project</h3>
+              <h3 className="font-bold text-lg">{editId ? "Edit Project" : "New Project"}</h3>
               <button onClick={() => setShow(false)} className="p-2"><X size={20} /></button>
             </div>
             <div>
@@ -124,6 +121,33 @@ export default function ProjectsPage() {
               disabled={create.isPending}>
               {create.isPending ? "Saving…" : "Save Project"}
             </button>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/50 z-30 flex items-center justify-center px-4">
+          <div className="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
+            <h3 className="font-bold text-lg">Delete Project?</h3>
+            <p className="text-sm text-slate-600">
+              "{deleteTarget.name}" will be deleted. This cannot be undone.
+            </p>
+            <div className="flex gap-2">
+              <button className="qm-btn flex-1 border border-slate-300" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </button>
+              <button
+                className="qm-btn flex-1 bg-red-600 text-white"
+                disabled={remove.isPending}
+                onClick={async () => {
+                  await remove.mutateAsync({ id: deleteTarget.id });
+                  setDeleteTarget(null);
+                  refetch();
+                }}
+              >
+                {remove.isPending ? "Deleting…" : "Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}

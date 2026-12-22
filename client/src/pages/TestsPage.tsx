@@ -54,12 +54,12 @@ export default function TestsPage() {
       <input className="qm-input" placeholder="Search test name / IS code"
         value={search} onChange={(e) => setSearch(e.target.value)} />
       {/* Category chips */}
-      <div className="flex gap-2 overflow-x-auto pb-1 no-print">
+      <div className="flex gap-2 overflow-x-auto pb-1 no-print -mx-1 px-1">
         {(["All", ...CATEGORIES] as const).map((c) => (
           <button
             key={c}
             onClick={() => setCat(c as any)}
-            className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap border-2 ${
+            className={`shrink-0 px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap border-2 ${
               cat === c
                 ? "bg-[#142B4A] text-white border-[#142B4A]"
                 : "bg-white text-slate-600 border-slate-200"
