@@ -99,6 +99,8 @@ export default function QcrSheetsPage() {
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
   const [selectedTest, setSelectedTest] = useState("ALL");
+  const [reportMode, setReportMode] = useState<"combined" | "individual">("combined");
+  const [selectedLayer, setSelectedLayer] = useState("ALL");
   const [demoSeed, setDemoSeed] = useState(() => Math.floor(Math.random() * 100000));
   const [shareHint, setShareHint] = useState("");
 
@@ -168,7 +170,10 @@ export default function QcrSheetsPage() {
     return [...m.values()];
   }, [sheets]);
 
-  const visibleSheets = selectedTest === "ALL" ? sheets : sheets.filter((x) => x.row.code === selectedTest);
+  const visibleSheets = sheets.filter((x) =>
+    (selectedTest === "ALL" || x.row.code === selectedTest) &&
+    (selectedLayer === "ALL" || x.workItem === selectedLayer)
+  );
 
   return (
     <div className="space-y-3">
@@ -378,6 +383,25 @@ export default function QcrSheetsPage() {
       {sheets.length > 0 && (
         <>
           <div className="qm-card no-print">
+            <label className="qm-label">Report mode</label>
+            <div className="flex rounded-xl overflow-hidden border-2 border-slate-200 mb-2">
+              <button className={`flex-1 py-2 text-sm font-bold ${reportMode === "combined" ? "bg-[#142B4A] text-white" : "bg-white text-slate-500"}`}
+                onClick={() => { setReportMode("combined"); setSelectedLayer("ALL"); }}>Combined Report</button>
+              <button className={`flex-1 py-2 text-sm font-bold ${reportMode === "individual" ? "bg-[#2563EB] text-white" : "bg-white text-slate-500"}`}
+                onClick={() => setReportMode("individual")}>Individual (Layer-wise)</button>
+            </div>
+            {reportMode === "individual" && (
+              <>
+                <label className="qm-label">Select construction layer</label>
+                <select className="qm-input mb-2" value={selectedLayer}
+                  onChange={(e) => { setSelectedLayer(e.target.value); setCurrent(0); }}>
+                  <option value="ALL">Select layer…</option>
+                  {[...new Set(sheets.map((x) => x.workItem))].map((w) => (
+                    <option key={w} value={w}>{w} QCR Report — {sheets.filter((x) => x.workItem === w).length} sheet(s)</option>
+                  ))}
+                </select>
+              </>
+            )}
             <label className="qm-label">Which test report do you want?</label>
             <select className="qm-input" value={selectedTest}
               onChange={(e) => { setSelectedTest(e.target.value); setCurrent(0); }}>
