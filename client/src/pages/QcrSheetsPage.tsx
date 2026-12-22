@@ -179,7 +179,7 @@ export default function QcrSheetsPage() {
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-bold flex items-center gap-2">
+      <h2 className="text-lg font-bold flex items-center gap-2 no-print">
         <FileStack size={20} /> QCR Sheets Generator
         <Link href="/abstract" className="ml-auto no-print">
           <span className="text-xs font-semibold text-[#142B4A] border border-slate-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer">
@@ -187,7 +187,7 @@ export default function QcrSheetsPage() {
           </span>
         </Link>
       </h2>
-      <p className="text-xs text-slate-500 -mt-2">
+      <p className="text-xs text-slate-500 -mt-2 no-print">
         Enter road quantities — QCR sheets are generated as per QCR frequency, with sample
         numbering and prescribed limits. Blank mode is for actual test readings; Demo mode
         generates PASS sheets with sample readings (watermarked, never saved to the register).

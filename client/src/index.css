@@ -80,7 +80,7 @@ body {
     page-break-after: always; break-after: page;
     break-inside: avoid;
     border: none !important; border-radius: 0 !important;
-    padding: 0 !important; font-size: 11px;
+    padding: 0 !important; font-size: 13px;
   }
   .qcr-sheet svg { height: 58mm; max-height: none; width: 100%; }
   .qcr-sheet th, .qcr-sheet td { padding: 3px 5px !important; }
