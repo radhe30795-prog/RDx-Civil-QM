@@ -186,7 +186,16 @@ export default function QcrSheetsPage() {
         generates PASS sheets with sample readings (watermarked, never saved to the register).
       </p>
 
+      <div className="qm-card no-print !p-3">
+        <div className="grid grid-cols-4 text-center text-[10px] font-bold">
+          <span className="text-[#142B4A]">01<br/>Project</span>
+          <span className="text-[#142B4A]">02<br/>Works</span>
+          <span className="text-[#142B4A]">03<br/>Report Type</span>
+          <span className="text-[#142B4A]">04<br/>Generate</span>
+        </div>
+      </div>
       <div className="qm-card space-y-3 no-print">
+        <h3 className="font-bold text-sm uppercase text-[#142B4A]">Step 01 — Project Details</h3>
         <div>
           <label className="qm-label">Project</label>
           <select className="qm-input" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
@@ -209,7 +218,8 @@ export default function QcrSheetsPage() {
             Printed on every generated sheet. Package name comes from the project above.
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <h3 className="font-bold text-sm uppercase text-[#142B4A] pt-2">Step 02 — Construction Works</h3>
+        <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="qm-label">Earthwork (cum)</label>
             <input type="number" className="qm-input" value={ewQty}
@@ -304,6 +314,7 @@ export default function QcrSheetsPage() {
           </div>
         </div>
         <div>
+          <h3 className="font-bold text-sm uppercase text-[#142B4A] pt-2">Step 03 — Report Configuration</h3>
           <label className="qm-label">Sheet type</label>
           <div className="flex rounded-xl overflow-hidden border-2 border-slate-200">
             <button
