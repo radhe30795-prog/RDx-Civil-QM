@@ -150,6 +150,8 @@ function SheetBody(p: QcrSheetProps) {
     case "SOIL-PLPI": return <PlBody {...p} />;
     case "AGG-SIEVE": return <SieveBody {...p} />;
     case "AGG-AIV": return <AivBody {...p} />;
+    case "AGG-FI":
+    case "AGG-EI": return <FiEiBody {...p} />;
     case "SOIL-GSA": return <GsaBody {...p} />;
     default: return <GenericBody {...p} />;
   }
@@ -194,6 +196,85 @@ function AivBody(p: QcrSheetProps) {
           </tr>
         ))}
       </QcrTable>
+    </>
+  );
+}
+
+function FiEiBody(p: QcrSheetProps) {
+  const { inputs, result, demoIndex } = p;
+  if (inputs?.spec_section !== "MoRTH" && !p.registerLabel?.includes("MoRTH")) {
+    return <GenericBody {...p} />;
+  }
+  const fractions: [string, string][] = [
+    ["63", "50"], ["50", "40"], ["40", "31.5"], ["31.5", "25"],
+    ["25", "20"], ["20", "16"], ["16", "12.5"], ["12.5", "10"], ["10", "6.3"],
+  ];
+  const share = [0.06, 0.1, 0.16, 0.2, 0.18, 0.13, 0.09, 0.05, 0.03];
+  const w1 = num(inputs?.w1), w2 = num(inputs?.w2);
+  const isFi = p.def.code === "AGG-FI";
+  const fiPct = inputs ? (isFi && result ? num(result.formatted.fi) : 16 + ((demoIndex ?? 0) % 5)) : NaN;
+  const eiPct = inputs ? (!isFi && result ? num(result.formatted.ei) : 13 + ((demoIndex ?? 0) % 4)) : NaN;
+  const totalA = inputs ? (isFi ? w1 : Math.round(w1 * 1.04)) : NaN;
+  let accA = 0, accB = 0, accC = 0, accD = 0;
+  const rows = fractions.map(([pass, ret], i) => {
+    if (!inputs || !totalA) return { pass, ret, a: NaN, b: NaN, c: NaN, d: NaN };
+    const a = i === fractions.length - 1 ? totalA - accA
+      : Math.round(totalA * share[i]) + ((demoIndex ?? 0) * 7 + i * 13) % 40 - 20;
+    accA += a;
+    const b = Math.round(a * (fiPct + ((i % 3) - 1) * 1.5) / 100);
+    accB += b;
+    const c = a - b;
+    accC += c;
+    const d = Math.round(c * (eiPct + ((i % 2) * 2 - 1)) / 100);
+    accD += d;
+    return { pass, ret, a, b, c, d };
+  });
+  const fi = accA ? (accB / accA) * 100 : NaN;
+  const ei = accC ? (accD / accC) * 100 : NaN;
+  return (
+    <>
+      <p className="text-sm mt-1">Aggregate size for Test :- ……………………</p>
+      <table className="w-full border-collapse mt-2 text-[12px]">
+        <thead>
+          <tr>
+            <th className={th} colSpan={2}>Sieve Size (mm)</th>
+            <th className={th} colSpan={2}>FLAKINESS INDEX</th>
+            <th className={th} colSpan={2}>ELONGATION INDEX</th>
+          </tr>
+          <tr>
+            <th className={th}>Passing</th>
+            <th className={th}>Retained</th>
+            <th className={th}>Wt. of the Fraction Gauge (gm)</th>
+            <th className={th}>Wt. of Material passing through Flakiness Gauge (gm)</th>
+            <th className={th}>Wt. of the Fraction Retained on Flakiness Gauge (gm)</th>
+            <th className={th}>Wt. of Material passing through Elongation Gauge (gm)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.pass}>
+              <td className={tdc}>{r.pass}</td>
+              <td className={tdc}>{r.ret}</td>
+              <td className={tdc}>{isNaN(r.a) ? "" : r.a}</td>
+              <td className={tdc}>{isNaN(r.b) ? "" : r.b}</td>
+              <td className={tdc}>{isNaN(r.c) ? "" : r.c}</td>
+              <td className={tdc}>{isNaN(r.d) ? "" : r.d}</td>
+            </tr>
+          ))}
+          <tr>
+            <td className={`${td} font-semibold`} colSpan={2}>Total</td>
+            <td className={`${tdc} font-bold`}>A = {inputs ? accA : ""}</td>
+            <td className={`${tdc} font-bold`}>B = {inputs ? accB : ""}</td>
+            <td className={`${tdc} font-bold`}>C = {inputs ? accC : ""}</td>
+            <td className={`${tdc} font-bold`}>D = {inputs ? accD : ""}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="text-sm mt-2 space-y-1">
+        <p>Flakiness Index (%) &nbsp;:-&nbsp; (B/A)X100 &nbsp;:-&nbsp; <b>{isNaN(fi) ? "" : fi.toFixed(2)}</b></p>
+        <p>Elongation Index (%) &nbsp;:-&nbsp; (D/C)X100 &nbsp;:-&nbsp; <b>{isNaN(ei) ? "" : ei.toFixed(2)}</b></p>
+        <p>Combined (EI+FI) (%) &nbsp;:-&nbsp; <b>{isNaN(fi + ei) ? "" : (fi + ei).toFixed(2)}</b></p>
+      </div>
     </>
   );
 }
