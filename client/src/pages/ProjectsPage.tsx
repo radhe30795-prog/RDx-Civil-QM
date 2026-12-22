@@ -1,18 +1,28 @@
 import { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2, X, Pencil } from "lucide-react";
+import { Link } from "wouter";
 import { trpc } from "../lib/trpc";
+
+function peNoTests(p: any, entries: any) {
+  const pe = (entries || []).filter((e: any) => e.projectId === p.id);
+  return pe.length === 0 ? <div className="text-xs text-slate-400 mt-1">No tests recorded yet</div> : null;
+}
 
 export default function ProjectsPage() {
   const { data: projects, refetch, isLoading } = trpc.projects.list.useQuery();
   const { data: entries } = trpc.entries.list.useQuery({ limit: 300 });
   const create = trpc.projects.create.useMutation();
+  const update = trpc.projects.update.useMutation();
+  const [editId, setEditId] = useState<number | null>(null);
   const remove = trpc.projects.delete.useMutation();
   const [show, setShow] = useState(false);
   const [form, setForm] = useState({ name: "", packageNo: "", client: "", location: "" });
 
   const save = async () => {
     if (!form.name.trim()) return;
-    await create.mutateAsync(form);
+    if (editId) await update.mutateAsync({ ...form, id: editId });
+    else await create.mutateAsync(form);
+    setEditId(null);
     setForm({ name: "", packageNo: "", client: "", location: "" });
     setShow(false);
     refetch();
@@ -32,7 +42,8 @@ export default function ProjectsPage() {
       <div className="space-y-2">
         {(projects || []).map((p: any) => (
           <div key={p.id} className="qm-card flex items-start justify-between gap-2">
-            <div>
+            <Link href={`/projects/${p.id}`}>
+            <div className="cursor-pointer">
               <div className="font-bold">{p.name}</div>
               <div className="text-xs text-slate-500">
                 {[p.packageNo, p.client, p.location].filter(Boolean).join(" • ")}
@@ -49,7 +60,13 @@ export default function ProjectsPage() {
                   </div>
                 );
               })()}
+              {peNoTests(p, entries)}
             </div>
+            </Link>
+            <button className="text-slate-500 p-2" aria-label="Edit project"
+              onClick={() => { setEditId(p.id); setForm({ name: p.name||"", packageNo: p.packageNo||"", client: p.client||"", location: p.location||"" }); setShow(true); }}>
+              <Pencil size={18} />
+            </button>
             <button
               className="text-red-500 p-2"
               onClick={async () => {

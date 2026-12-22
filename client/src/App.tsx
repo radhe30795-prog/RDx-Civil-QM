@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import Layout from "./components/Layout";
 import Dashboard from "./pages/Dashboard";
 import ProjectsPage from "./pages/ProjectsPage";
+import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import TestsPage from "./pages/TestsPage";
 import EntryPage from "./pages/EntryPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -51,6 +52,7 @@ function Gate() {
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/projects" component={ProjectsPage} />
+        <Route path="/projects/:id">{(params) => <ProjectDetailsPage id={parseInt(params.id)} />}</Route>
         <Route path="/tests" component={TestsPage} />
         <Route path="/entry/:code">
           {(params) => <EntryPage code={params.code} />}
