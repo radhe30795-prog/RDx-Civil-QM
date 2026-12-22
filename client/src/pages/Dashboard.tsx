@@ -76,12 +76,12 @@ export default function Dashboard() {
                 setSpecMode(mode);
                 navigate("/tests");
               }}
-              className={`qm-card text-left border-2 ${
+              className={`qm-card !p-3 text-left border-2 ${
                 active ? "border-amber-500 bg-amber-50" : "border-transparent"
               }`}
             >
-              <Icon size={26} className="text-[#142B4A]" />
-              <div className="font-bold mt-2">{title}</div>
+              <Icon size={20} className="text-[#142B4A]" />
+              <div className="font-bold mt-1 text-[15px]">{title}</div>
               <div className="text-xs text-slate-500">{sub}</div>
               {active && (
                 <div className="text-[11px] font-bold text-amber-700 mt-1">● Current section</div>
@@ -97,23 +97,23 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <FlaskConical size={14} /> Total tests
           </div>
-          <div className="text-3xl font-bold mt-1">{isLoading ? "…" : stats?.total ?? 0}</div>
+          <div className="text-2xl font-bold mt-1">{isLoading ? "…" : stats?.total ?? 0}</div>
         </div>
         <div className="qm-card">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <FolderKanban size={14} /> Total Projects / Sites
           </div>
-          <div className="text-3xl font-bold mt-1 text-[#142B4A]">{(projects || []).length}</div>
+          <div className="text-2xl font-bold mt-1 text-[#142B4A]">{(projects || []).length}</div>
         </div>
         <div className="qm-card">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <Clock size={14} /> Pending
           </div>
-          <div className="text-3xl font-bold mt-1 text-orange-500">{stats?.pending ?? 0}</div>
+          <div className="text-2xl font-bold mt-1 text-orange-500">{stats?.pending ?? 0}</div>
         </div>
         <div className="qm-card">
           <div className="text-slate-500 text-xs font-semibold uppercase">Pass %</div>
-          <div className="text-3xl font-bold mt-1 text-emerald-600">
+          <div className="text-2xl font-bold mt-1 text-emerald-600">
             {isLoading ? "…" : `${stats?.passPct ?? 0}%`}
           </div>
         </div>
@@ -121,13 +121,13 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <CheckCircle2 size={14} /> Passed
           </div>
-          <div className="text-3xl font-bold mt-1 text-emerald-600">{stats?.pass ?? 0}</div>
+          <div className="text-2xl font-bold mt-1 text-emerald-600">{stats?.pass ?? 0}</div>
         </div>
         <div className="qm-card">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
             <XCircle size={14} /> Failed
           </div>
-          <div className="text-3xl font-bold mt-1 text-red-600">{stats?.fail ?? 0}</div>
+          <div className="text-2xl font-bold mt-1 text-red-600">{stats?.fail ?? 0}</div>
         </div>
       </div>
 
@@ -140,7 +140,7 @@ export default function Dashboard() {
 
       {/* Sync offline queue */}
       <button
-        className="qm-btn w-full bg-white border-2 border-slate-200 text-slate-700"
+        className="qm-btn w-full !min-h-0 !py-2 text-sm bg-white border-2 border-slate-200 text-slate-700"
         onClick={() => void syncOffline()}
         disabled={syncing}
       >
