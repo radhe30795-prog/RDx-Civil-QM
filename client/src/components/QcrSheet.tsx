@@ -172,7 +172,7 @@ function AivBody(p: QcrSheetProps) {
     if (!inputs || !w1) return { i: i + 1, a: NaN, b: NaN, v: NaN };
     const a = Math.round(w1 + ((base * 7 + i * 131) % 200) - 100);
     const v0 = result ? num(result.formatted.aiv) : (w2 / w1) * 100;
-    const v = v0 + ((base + i * 3) % 5 - 2) * 0.4;
+    const v = v0 + (i - 1) * (0.35 + (base % 4) * 0.07);
     const b = Math.round((a * v) / 100);
     return { i: i + 1, a, b, v: (b / a) * 100 };
   });
