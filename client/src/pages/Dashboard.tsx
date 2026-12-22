@@ -65,30 +65,16 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-3">
-      {/* Specification sections — PMGSY | MoRTH */}
-      <div className="grid grid-cols-2 gap-3">
-        {SECTIONS.map(({ mode, title, sub, icon: Icon }) => {
-          const active = specMode === mode;
-          return (
-            <button
-              key={mode}
-              onClick={() => {
-                setSpecMode(mode);
-                navigate("/tests");
-              }}
-              className={`qm-card !p-3 text-left border-2 ${
-                active ? "border-amber-500 bg-amber-50" : "border-transparent"
-              }`}
-            >
-              <Icon size={20} className="text-[#142B4A]" />
-              <div className="font-bold mt-1 text-[15px]">{title}</div>
-              <div className="text-xs text-slate-500">{sub}</div>
-              {active && (
-                <div className="text-[11px] font-bold text-amber-700 mt-1">● Current section</div>
-              )}
-            </button>
-          );
-        })}
+      {/* Current section (switch from header toggle) */}
+      <div className="qm-card !p-3 flex items-center gap-3 border-l-4 !border-l-amber-500">
+        {specMode === "PMGSY" ? <Route size={22} className="text-[#142B4A]" /> : <Landmark size={22} className="text-[#142B4A]" />}
+        <div>
+          <div className="font-bold text-[15px]">{specMode} Section</div>
+          <div className="text-xs text-slate-500">
+            {specMode === "PMGSY" ? "Rural Roads — MoRD specifications" : "Highways — MoRTH specifications"}
+          </div>
+        </div>
+        <span className="ml-auto text-[11px] font-bold text-amber-700">● Current</span>
       </div>
 
       {/* KPI cards */}
