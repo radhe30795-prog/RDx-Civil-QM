@@ -250,6 +250,7 @@ export default function QcrSheetsPage() {
             <span className="bg-slate-50 border border-slate-200 rounded-lg px-1 py-2">Tack Coat</span>
           </div>
         </div>
+        <p className="text-[11px] font-bold text-amber-700">FDD (Field Density) sheet ke liye us layer ka Area (sqm) bharna zaroori hai.</p>
         <p className="text-[11px] text-slate-500">BM / DBM / BC / Prime / Tack — alag layer cards (UI preview, calculation abhi BT area se hi chalega).</p>
         <div className="grid grid-cols-2 gap-2">
           <div>
@@ -257,7 +258,7 @@ export default function QcrSheetsPage() {
             <input type="number" className="qm-input" value={ewQty}
               onChange={(e) => setEwQty(e.target.value)} placeholder="e.g. 12000" />
             <input type="number" className="qm-input mt-1" value={ewArea}
-              onChange={(e) => setEwArea(e.target.value)} placeholder="Area sqm — Compaction FDD" />
+              onChange={(e) => setEwArea(e.target.value)} placeholder="Earthwork area (sqm) — FDD" />
           </div>
           <div>
             <label className="qm-label">GSB (cum)</label>
@@ -279,6 +280,8 @@ export default function QcrSheetsPage() {
                   ))}
               </optgroup>
             </select>
+            <input type="number" className="qm-input mt-1" value={gsbArea}
+              onChange={(e) => setGsbArea(e.target.value)} placeholder="GSB area (sqm) — FDD" />
           </div>
           <div>
             <label className="qm-label">WMM (cum)</label>
@@ -286,7 +289,7 @@ export default function QcrSheetsPage() {
               onChange={(e) => setWmmQty(e.target.value)} placeholder="MoRTH" />
           </div>
           <div>
-            <label className="qm-label">WMM area (sqm)</label>
+            <label className="qm-label">WMM area (sqm) — FDD</label>
             <input type="number" className="qm-input" value={wmmArea}
               onChange={(e) => setWmmArea(e.target.value)} placeholder="For FDD" />
           </div>
@@ -338,11 +341,6 @@ export default function QcrSheetsPage() {
                 <option value="seal-b">Seal Coat Type B — MoRTH (13.2 mm)</option>
               </optgroup>
             </select>
-          </div>
-          <div>
-            <label className="qm-label">GSB area (sqm)</label>
-            <input type="number" className="qm-input" value={gsbArea}
-              onChange={(e) => setGsbArea(e.target.value)} placeholder="For FDD" />
           </div>
         </div>
         </>)}
