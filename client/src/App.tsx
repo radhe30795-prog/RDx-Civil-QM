@@ -38,7 +38,7 @@ function Gate() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center max-w-md mx-auto bg-slate-100 gap-3">
-        <FlaskConical size={36} className="text-[#1e3a5f] animate-pulse" />
+        <FlaskConical size={36} className="text-[#142B4A] animate-pulse" />
         <p className="text-sm text-slate-500">Loading…</p>
       </div>
     );

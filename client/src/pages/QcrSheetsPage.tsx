@@ -174,7 +174,7 @@ export default function QcrSheetsPage() {
       <h2 className="text-lg font-bold flex items-center gap-2">
         <FileStack size={20} /> QCR Sheets Generator
         <Link href="/abstract" className="ml-auto no-print">
-          <span className="text-xs font-semibold text-[#1e3a5f] border border-slate-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer">
+          <span className="text-xs font-semibold text-[#142B4A] border border-slate-200 bg-white rounded-lg px-3 py-1.5 cursor-pointer">
             Abstract of Tests →
           </span>
         </Link>
@@ -306,7 +306,7 @@ export default function QcrSheetsPage() {
           <label className="qm-label">Sheet type</label>
           <div className="flex rounded-xl overflow-hidden border-2 border-slate-200">
             <button
-              className={`flex-1 py-2 text-sm font-bold ${mode === "blank" ? "bg-[#1e3a5f] text-white" : "bg-white text-slate-500"}`}
+              className={`flex-1 py-2 text-sm font-bold ${mode === "blank" ? "bg-[#142B4A] text-white" : "bg-white text-slate-500"}`}
               onClick={() => setMode("blank")}
             >
               Blank Sheets
@@ -439,7 +439,7 @@ export default function QcrSheetsPage() {
                 max={visibleSheets.length - 1}
                 value={Math.min(current, visibleSheets.length - 1)}
                 onChange={(e) => setCurrent(parseInt(e.target.value))}
-                className="flex-1 accent-[#1e3a5f]"
+                className="flex-1 accent-[#142B4A]"
                 aria-label="Sheet slider"
               />
               <button
@@ -459,14 +459,14 @@ export default function QcrSheetsPage() {
           </div>
           <div className="fixed right-3 bottom-24 z-20 flex flex-col gap-2 no-print">
             <button
-              className="w-11 h-11 rounded-full bg-[#1e3a5f] text-white shadow-lg flex items-center justify-center active:scale-95"
+              className="w-11 h-11 rounded-full bg-[#142B4A] text-white shadow-lg flex items-center justify-center active:scale-95"
               onClick={() => window.scrollBy({ top: -window.innerHeight * 0.8, behavior: "smooth" })}
               aria-label="Scroll up"
             >
               <ChevronUp size={22} />
             </button>
             <button
-              className="w-11 h-11 rounded-full bg-[#1e3a5f] text-white shadow-lg flex items-center justify-center active:scale-95"
+              className="w-11 h-11 rounded-full bg-[#142B4A] text-white shadow-lg flex items-center justify-center active:scale-95"
               onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
               aria-label="Scroll down"
             >

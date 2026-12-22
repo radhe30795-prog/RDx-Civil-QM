@@ -91,7 +91,7 @@ export default function InspectionPage() {
           <div className="space-y-2">
             {(segments || []).map((s: any) => (
               <div key={s.id}
-                className={`qm-card flex items-start justify-between gap-2 cursor-pointer ${segmentId === s.id ? "ring-2 ring-[#1e3a5f]" : ""}`}
+                className={`qm-card flex items-start justify-between gap-2 cursor-pointer ${segmentId === s.id ? "ring-2 ring-[#142B4A]" : ""}`}
                 onClick={() => setSegmentId(s.id)}>
                 <div>
                   <div className="font-bold">{s.name}</div>
@@ -126,7 +126,7 @@ export default function InspectionPage() {
         <p className="text-xs text-slate-500">Opened on demand from the publisher — not downloaded with the app.</p>
         {REFERENCE_DOCS.map((d) => (
           <a key={d.label} href={d.url} target="_blank" rel="noreferrer"
-            className="block text-sm text-[#1e3a5f] underline underline-offset-2">
+            className="block text-sm text-[#142B4A] underline underline-offset-2">
             {d.label} <span className="text-slate-400 no-underline">({d.source})</span>
           </a>
         ))}
@@ -403,7 +403,7 @@ function SegmentDetail({ segmentId, projectId }: { segmentId: number; projectId:
       <div className="qm-card space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm uppercase tracking-wide text-slate-700">Checks ({checks.length})</h3>
-          <a href={`/photos/${projectId}`} className="text-sm text-[#1e3a5f] underline flex items-center gap-1">
+          <a href={`/photos/${projectId}`} className="text-sm text-[#142B4A] underline flex items-center gap-1">
             <Printer size={14} /> Photo sheet
           </a>
         </div>

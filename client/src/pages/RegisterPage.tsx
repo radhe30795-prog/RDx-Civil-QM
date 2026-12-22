@@ -91,10 +91,10 @@ export default function RegisterPage() {
       {/* Planner summary */}
       <div className="qm-card no-print">
         <div className="flex items-center gap-2 mb-2">
-          <Calculator size={16} className="text-[#1e3a5f]" />
+          <Calculator size={16} className="text-[#142B4A]" />
           <h3 className="font-bold text-sm text-slate-700">Planned vs Done</h3>
           <Link href="/planner">
-            <span className="ml-auto text-xs font-semibold text-[#1e3a5f] cursor-pointer">Full planner →</span>
+            <span className="ml-auto text-xs font-semibold text-[#142B4A] cursor-pointer">Full planner →</span>
           </Link>
         </div>
         <div className="grid grid-cols-3 gap-2 mb-2">
@@ -112,7 +112,7 @@ export default function RegisterPage() {
         {planRows.length > 0 ? (
           <div className="flex gap-2 text-center text-sm">
             <div className="flex-1 bg-slate-50 rounded-lg py-1.5">
-              <span className="font-bold text-[#1e3a5f]">{planStats.req}</span>
+              <span className="font-bold text-[#142B4A]">{planStats.req}</span>
               <span className="text-slate-500 text-xs"> Required</span>
             </div>
             <div className="flex-1 bg-emerald-50 rounded-lg py-1.5">
@@ -156,7 +156,7 @@ export default function RegisterPage() {
             </div>
             <div className="flex gap-2 mt-2 no-print">
               <Link href={`/report/${r.entry.id}`}>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e3a5f] border border-slate-200 rounded-lg px-3 py-1.5 cursor-pointer">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#142B4A] border border-slate-200 rounded-lg px-3 py-1.5 cursor-pointer">
                   <Printer size={14} /> Report
                 </span>
               </Link>

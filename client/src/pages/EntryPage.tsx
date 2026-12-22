@@ -107,7 +107,7 @@ export default function EntryPage({ code }: { code: string }) {
       <div>
         <h2 className="text-lg font-bold">
           {def.name}{" "}
-          <span className="text-xs font-bold bg-amber-500 text-[#1e3a5f] px-2 py-0.5 rounded-full align-middle">
+          <span className="text-xs font-bold bg-amber-500 text-[#142B4A] px-2 py-0.5 rounded-full align-middle">
             {specMode}
           </span>
         </h2>

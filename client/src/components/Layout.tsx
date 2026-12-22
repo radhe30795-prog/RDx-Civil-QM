@@ -62,7 +62,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col max-w-md mx-auto bg-slate-100 print:max-w-none print:bg-white">
       {/* Header */}
-      <header className="no-print sticky top-0 z-10 bg-[#1e3a5f] text-white px-4 py-3 shadow">
+      <header className="no-print sticky top-0 z-10 bg-[#142B4A] text-white px-4 py-3 shadow">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-bold text-lg leading-tight">RDx Civil QM</h1>
@@ -74,7 +74,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   key={sec}
                   onClick={() => setSpecMode(sec)}
                   className={`px-3 py-1 rounded-full text-xs font-bold ${
-                    specMode === sec ? "bg-amber-500 text-[#1e3a5f]" : "text-white"
+                    specMode === sec ? "bg-amber-500 text-[#142B4A]" : "text-white"
                   }`}
                 >
                   {sec}
@@ -89,7 +89,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </span>
             )}
             {pending > 0 && (
-              <span className="text-xs bg-white text-[#1e3a5f] px-2 py-1 rounded-full font-bold">
+              <span className="text-xs bg-white text-[#142B4A] px-2 py-1 rounded-full font-bold">
                 {pending} queued
               </span>
             )}
@@ -99,7 +99,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="flex items-center gap-1 bg-white/15 hover:bg-white/25 rounded-full pl-1 pr-2 py-1"
               >
-                <span className="w-7 h-7 rounded-full bg-amber-500 text-[#1e3a5f] flex items-center justify-center text-sm font-bold">
+                <span className="w-7 h-7 rounded-full bg-amber-500 text-[#142B4A] flex items-center justify-center text-sm font-bold">
                   {(user?.name || "U").charAt(0).toUpperCase()}
                 </span>
                 <ChevronDown size={14} />
@@ -145,7 +145,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Link key={path} href={path}>
                 <span
                   className={`flex flex-col items-center py-2.5 text-[11px] font-medium cursor-pointer ${
-                    active ? "text-[#1e3a5f]" : "text-slate-400"
+                    active ? "text-[#142B4A]" : "text-slate-400"
                   }`}
                 >
                   <Icon size={22} strokeWidth={active ? 2.5 : 2} />

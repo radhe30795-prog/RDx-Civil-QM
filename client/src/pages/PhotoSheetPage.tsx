@@ -62,8 +62,8 @@ export default function PhotoSheetPage({ projectId }: { projectId: string }) {
       </div>
 
       <div className="qm-card">
-        <div className="text-center border-b-2 border-[#1e3a5f] pb-3 mb-3">
-          <h1 className="text-xl font-bold text-[#1e3a5f]">RDx Civil QM</h1>
+        <div className="text-center border-b-2 border-[#142B4A] pb-3 mb-3">
+          <h1 className="text-xl font-bold text-[#142B4A]">RDx Civil QM</h1>
           <p className="text-xs text-slate-500">SQM / NQM Inspection Photo Sheet</p>
           <h2 className="text-base font-bold mt-2">{data.project.name}</h2>
           <p className="text-xs text-slate-500">

@@ -69,23 +69,23 @@ export default function LoginPage() {
   }
 
   const inputCls =
-    "w-full border border-slate-300 rounded-xl px-4 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-[#1e3a5f] bg-white";
+    "w-full border border-slate-300 rounded-xl px-4 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#142B4A] focus:border-[#142B4A] bg-white";
 
   return (
     <div className="min-h-screen flex flex-col max-w-md mx-auto bg-slate-100">
       <div className="flex-1 flex flex-col justify-center px-6 py-10">
         {/* Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#1e3a5f] text-white mb-4 shadow-lg">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#142B4A] text-white mb-4 shadow-lg">
             <FlaskConical size={32} />
           </div>
-          <h1 className="text-2xl font-bold text-[#1e3a5f]">RDx Civil QM</h1>
+          <h1 className="text-2xl font-bold text-[#142B4A]">RDx Civil QM</h1>
           <p className="text-sm text-slate-500 mt-1">Quality Control &amp; Lab Testing</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-1">
-            {isSetup ? <UserPlus size={20} className="text-[#1e3a5f]" /> : <LogIn size={20} className="text-[#1e3a5f]" />}
+            {isSetup ? <UserPlus size={20} className="text-[#142B4A]" /> : <LogIn size={20} className="text-[#142B4A]" />}
             {isSetup ? "Create Account" : "Sign In"}
           </h2>
           <p className="text-[13px] text-slate-500 mb-5">
@@ -151,7 +151,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full bg-[#1e3a5f] text-white font-bold rounded-xl py-3.5 text-[15px] disabled:opacity-50 active:scale-[0.99] transition"
+                className="w-full bg-[#142B4A] text-white font-bold rounded-xl py-3.5 text-[15px] disabled:opacity-50 active:scale-[0.99] transition"
               >
                 {busy ? "Please wait…" : isSetup ? "Create Account" : "Sign In"}
               </button>

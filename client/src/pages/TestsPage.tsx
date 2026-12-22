@@ -54,7 +54,7 @@ export default function TestsPage() {
             onClick={() => setCat(c as any)}
             className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap border-2 ${
               cat === c
-                ? "bg-[#1e3a5f] text-white border-[#1e3a5f]"
+                ? "bg-[#142B4A] text-white border-[#142B4A]"
                 : "bg-white text-slate-600 border-slate-200"
             }`}
           >
@@ -74,7 +74,7 @@ export default function TestsPage() {
                   {t.name}
                   {!isFreeTest(t.code) && <span className="ml-2 align-middle"><ProBadge /></span>}
                   {specMode === "PMGSY" && getTestDef(t.code)?.qcrForms && (
-                    <span className="ml-2 text-[10px] font-bold bg-[#1e3a5f] text-white px-1.5 py-0.5 rounded-full align-middle">
+                    <span className="ml-2 text-[10px] font-bold bg-[#142B4A] text-white px-1.5 py-0.5 rounded-full align-middle">
                       QCR {getTestDef(t.code)!.qcrForms!.join(" / ")}
                     </span>
                   )}

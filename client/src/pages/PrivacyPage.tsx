@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <div className="space-y-4">
       <div className="qm-card space-y-3 text-sm leading-relaxed text-slate-700">
-        <h1 className="text-xl font-bold text-[#1e3a5f]">Privacy Policy — RDx Civil QM</h1>
+        <h1 className="text-xl font-bold text-[#142B4A]">Privacy Policy — RDx Civil QM</h1>
         <p className="text-xs text-slate-500">Effective: 29 November 2026 • Version 1.1</p>
 
         <h2 className="font-bold text-base text-slate-800">What this app does</h2>

@@ -105,8 +105,8 @@ export default function PlannerPage() {
 
       {/* Print header */}
       {rows.length > 0 && (
-        <div className="hidden print:block text-center border-b-2 border-[#1e3a5f] pb-2">
-          <h1 className="text-lg font-bold text-[#1e3a5f]">RDx Civil QM — Test Requirement Sheet</h1>
+        <div className="hidden print:block text-center border-b-2 border-[#142B4A] pb-2">
+          <h1 className="text-lg font-bold text-[#142B4A]">RDx Civil QM — Test Requirement Sheet</h1>
           <p className="text-xs text-slate-600">
             {(projects || []).find((p: any) => String(p.id) === projectId)?.name || "All projects"}
             {" • "}{workItem}: {qty} {effUnit}
@@ -119,7 +119,7 @@ export default function PlannerPage() {
       {rows.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           <div className="qm-card text-center">
-            <div className="text-2xl font-bold text-[#1e3a5f]">{totalReq}</div>
+            <div className="text-2xl font-bold text-[#142B4A]">{totalReq}</div>
             <div className="text-xs text-slate-500 font-semibold">REQUIRED</div>
           </div>
           <div className="qm-card text-center">
@@ -153,10 +153,10 @@ export default function PlannerPage() {
                   <tr key={r.code + r.frequency} className="border-t border-slate-100">
                     <td className="px-3 py-2">
                       <Link href={`/entry/${r.code}`}>
-                        <span className="font-semibold text-[#1e3a5f] cursor-pointer">{r.name}</span>
+                        <span className="font-semibold text-[#142B4A] cursor-pointer">{r.name}</span>
                       </Link>
                       {r.qcrForms && (
-                        <span className="ml-2 text-[10px] font-bold bg-[#1e3a5f] text-white px-1.5 py-0.5 rounded-full align-middle">
+                        <span className="ml-2 text-[10px] font-bold bg-[#142B4A] text-white px-1.5 py-0.5 rounded-full align-middle">
                           QCR {r.qcrForms.join(" / ")}
                         </span>
                       )}

@@ -95,7 +95,7 @@ export function QcrGraph(p: GraphProps) {
         {p.upper && p.lower && (
           <path
             d={`${line(p.upper)} ${[...p.lower].reverse().map((q) => `L${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(" ")} Z`}
-            fill="#1e3a5f" fillOpacity="0.07" stroke="none"
+            fill="#142B4A" fillOpacity="0.07" stroke="none"
           />
         )}
         {p.upper && <path d={line(p.upper)} fill="none" stroke="#64748b" strokeWidth="1.5" strokeDasharray="5 4" />}
@@ -106,9 +106,9 @@ export function QcrGraph(p: GraphProps) {
         {p.markerY !== undefined && (
           <line x1={L} x2={W - R} y1={sy(p.markerY)} y2={sy(p.markerY)} stroke="#b45309" strokeWidth="1.2" strokeDasharray="4 3" />
         )}
-        <path d={line(p.points)} fill="none" stroke="#1e3a5f" strokeWidth="2.2" />
+        <path d={line(p.points)} fill="none" stroke="#142B4A" strokeWidth="2.2" />
         {p.points.map((q, i) => (
-          <circle key={i} cx={sx(q.x)} cy={sy(q.y)} r="4" fill="#fff" stroke="#1e3a5f" strokeWidth="2" />
+          <circle key={i} cx={sx(q.x)} cy={sy(q.y)} r="4" fill="#fff" stroke="#142B4A" strokeWidth="2" />
         ))}
         {p.markerLabel && p.markerX !== undefined && p.markerY !== undefined && (
           <text x={sx(p.markerX) + 8} y={sy(p.markerY) - 8} fontSize="12" fontWeight="bold" fill="#92400e">

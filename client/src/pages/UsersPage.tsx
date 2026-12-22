@@ -48,17 +48,17 @@ export default function UsersPage() {
     return <div className="text-center py-10 text-slate-500">Admin access required.</div>;
   }
 
-  const inputCls = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] bg-white";
+  const inputCls = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#142B4A] bg-white";
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <Users size={20} className="text-[#1e3a5f]" /> Users
+          <Users size={20} className="text-[#142B4A]" /> Users
         </h2>
         <button
           onClick={() => { setShowForm(!showForm); setError(""); }}
-          className="flex items-center gap-1.5 bg-[#1e3a5f] text-white text-sm font-semibold px-4 py-2 rounded-xl"
+          className="flex items-center gap-1.5 bg-[#142B4A] text-white text-sm font-semibold px-4 py-2 rounded-xl"
         >
           <UserPlus size={16} /> Add User
         </button>
@@ -76,7 +76,7 @@ export default function UsersPage() {
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold border ${role === r ? "bg-[#1e3a5f] text-white border-[#1e3a5f]" : "bg-white text-slate-500 border-slate-300"}`}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold border ${role === r ? "bg-[#142B4A] text-white border-[#142B4A]" : "bg-white text-slate-500 border-slate-300"}`}
               >
                 {r === "admin" ? <ShieldCheck size={15} /> : <Shield size={15} />}
                 {r === "admin" ? "Admin" : "User"}
@@ -98,7 +98,7 @@ export default function UsersPage() {
                 setBusy(false);
               }
             }}
-            className="w-full bg-[#1e3a5f] text-white font-bold rounded-xl py-2.5 text-sm disabled:opacity-50"
+            className="w-full bg-[#142B4A] text-white font-bold rounded-xl py-2.5 text-sm disabled:opacity-50"
           >
             {busy ? "Creating…" : "Create User"}
           </button>
@@ -170,7 +170,7 @@ export default function UsersPage() {
                           resetPassword.mutate({ id: u.id, password: newPass });
                         }
                       }}
-                      className="flex-1 bg-[#1e3a5f] text-white text-sm font-bold rounded-xl py-2"
+                      className="flex-1 bg-[#142B4A] text-white text-sm font-bold rounded-xl py-2"
                     >
                       Set Password
                     </button>

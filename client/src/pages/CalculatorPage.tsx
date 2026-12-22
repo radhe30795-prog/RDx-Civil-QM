@@ -181,8 +181,8 @@ export default function CalculatorPage() {
       {/* Consumption Statement */}
       {stmt.rows.length > 0 && (
         <div className="qm-card overflow-hidden !p-0">
-          <div className="px-3 pt-3 pb-1 text-center border-b-2 border-[#1e3a5f]">
-            <h3 className="font-bold text-[#1e3a5f]">Consumption Statement</h3>
+          <div className="px-3 pt-3 pb-1 text-center border-b-2 border-[#142B4A]">
+            <h3 className="font-bold text-[#142B4A]">Consumption Statement</h3>
             <p className="text-xs text-slate-500">{raBillNo ? `RA Bill: ${raBillNo} • ` : ""}{date}</p>
           </div>
           <div className="overflow-x-auto">
@@ -208,7 +208,7 @@ export default function CalculatorPage() {
                     ))}
                   </tr>
                 ))}
-                <tr className="border-t-2 border-[#1e3a5f] bg-slate-50 font-bold">
+                <tr className="border-t-2 border-[#142B4A] bg-slate-50 font-bold">
                   <td className="px-2 py-2" colSpan={3}>Total</td>
                   {MAT_COLUMNS.map((c) => (
                     <td key={c.key} className="px-2 py-2 text-right font-mono">{fmt(stmt.totals[c.key])}</td>
@@ -223,8 +223,8 @@ export default function CalculatorPage() {
       {/* Royalty Statement */}
       {stmt.rows.length > 0 && (
         <div className="qm-card overflow-hidden !p-0">
-          <div className="px-3 pt-3 pb-1 text-center border-b-2 border-[#1e3a5f]">
-            <h3 className="font-bold text-[#1e3a5f]">Royalty Statement</h3>
+          <div className="px-3 pt-3 pb-1 text-center border-b-2 border-[#142B4A]">
+            <h3 className="font-bold text-[#142B4A]">Royalty Statement</h3>
             <p className="text-xs text-slate-500">{raBillNo ? `RA Bill: ${raBillNo} • ` : ""}{date}</p>
           </div>
           <table className="w-full text-sm">
@@ -252,7 +252,7 @@ export default function CalculatorPage() {
                   <td className="px-3 py-2 text-right font-mono font-bold">₹{fmt(r.amount)}</td>
                 </tr>
               ))}
-              <tr className="border-t-2 border-[#1e3a5f] bg-slate-50 font-bold">
+              <tr className="border-t-2 border-[#142B4A] bg-slate-50 font-bold">
                 <td className="px-3 py-2" colSpan={4}>Total Royalty</td>
                 <td className="px-3 py-2 text-right font-mono">₹{fmt(royaltyTotal)}</td>
               </tr>
@@ -285,7 +285,7 @@ export default function CalculatorPage() {
             <div key={h.id} className="qm-card">
               <div className="flex items-start justify-between gap-2">
                 <button className="text-left min-w-0" onClick={() => loadHistory(h)}>
-                  <div className="font-semibold text-sm text-[#1e3a5f]">{h.raBillNo}</div>
+                  <div className="font-semibold text-sm text-[#142B4A]">{h.raBillNo}</div>
                   <div className="text-xs text-slate-500">
                     {h.date} • {((h.rows as any[]) || []).length} item(s)
                     {h.remarks ? ` • ${h.remarks}` : ""}

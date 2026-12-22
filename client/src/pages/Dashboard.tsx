@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { FlaskConical, CheckCircle2, XCircle, Clock, Plus, RefreshCw, Route, Landmark } from "lucide-react";
+import { FlaskConical, CheckCircle2, XCircle, Clock, Plus, RefreshCw, Route, Landmark, FolderKanban, ClipboardList, FileStack } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getPendingEntries, removePendingEntry } from "../lib/offlineDb";
 import { useEffect, useRef, useState } from "react";
@@ -80,7 +80,7 @@ export default function Dashboard() {
                 active ? "border-amber-500 bg-amber-50" : "border-transparent"
               }`}
             >
-              <Icon size={26} className="text-[#1e3a5f]" />
+              <Icon size={26} className="text-[#142B4A]" />
               <div className="font-bold mt-2">{title}</div>
               <div className="text-xs text-slate-500">{sub}</div>
               {active && (
@@ -98,6 +98,18 @@ export default function Dashboard() {
             <FlaskConical size={14} /> Total tests
           </div>
           <div className="text-3xl font-bold mt-1">{isLoading ? "…" : stats?.total ?? 0}</div>
+        </div>
+        <div className="qm-card">
+          <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
+            <FolderKanban size={14} /> Total Projects / Sites
+          </div>
+          <div className="text-3xl font-bold mt-1 text-[#142B4A]">{(projects || []).length}</div>
+        </div>
+        <div className="qm-card">
+          <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase">
+            <Clock size={14} /> Pending
+          </div>
+          <div className="text-3xl font-bold mt-1 text-orange-500">{stats?.pending ?? 0}</div>
         </div>
         <div className="qm-card">
           <div className="text-slate-500 text-xs font-semibold uppercase">Pass %</div>
@@ -161,11 +173,12 @@ export default function Dashboard() {
       </div>
 
       {/* Quick actions */}
-      <Link href="/tests">
-        <span className="qm-btn qm-btn-accent w-full cursor-pointer">
-          <Plus size={20} /> New Test Entry
-        </span>
-      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/projects"><span className="qm-btn qm-btn-primary w-full cursor-pointer"><Plus size={18} /> Add New Site</span></Link>
+        <Link href="/tests"><span className="qm-btn w-full cursor-pointer bg-[#2563EB] text-white"><FlaskConical size={18} /> Enter New Test</span></Link>
+        <Link href="/register"><span className="qm-btn w-full cursor-pointer bg-white border-2 border-slate-200 text-slate-700"><ClipboardList size={18} /> Test Register</span></Link>
+        <Link href="/qcr-sheets"><span className="qm-btn qm-btn-accent w-full cursor-pointer"><FileStack size={18} /> Generate QCR</span></Link>
+      </div>
 
       {(projects || []).length === 0 && (
         <div className="qm-card border-2 border-dashed border-slate-300 text-center">

@@ -77,11 +77,11 @@ export default function AbstractPage() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 no-print">
-        <ClipboardList size={18} className="text-[#1e3a5f]" />
+        <ClipboardList size={18} className="text-[#142B4A]" />
         <h2 className="text-lg font-bold">Abstract of Tests</h2>
         <button
           onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}
-          className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-white bg-[#1e3a5f] rounded-lg px-3 py-2"
+          className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-white bg-[#142B4A] rounded-lg px-3 py-2"
         >
           <Printer size={14} /> Print / PDF
         </button>
@@ -101,7 +101,7 @@ export default function AbstractPage() {
         </select>
         <div className="col-span-2 flex gap-2 text-center text-sm">
           <div className="flex-1 bg-slate-50 rounded-lg py-1.5">
-            <span className="font-bold text-[#1e3a5f]">{stats.total}</span>
+            <span className="font-bold text-[#142B4A]">{stats.total}</span>
             <span className="text-slate-500 text-xs"> Tests</span>
           </div>
           <div className="flex-1 bg-emerald-50 rounded-lg py-1.5">
