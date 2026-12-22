@@ -53,6 +53,13 @@ async function start() {
 
   const app = express();
   app.use(express.json({ limit: "10mb" }));
+  app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Headers", "content-type, x-auth-token");
+    res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    next();
+  });
 
   app.get("/api/health", (_req, res) => res.json({ ok: true, app: "rdx-civil-qm" }));
 

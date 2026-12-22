@@ -28,7 +28,7 @@ export function getTrpcClient() {
   return trpc.createClient({
     links: [
       httpBatchLink({
-        url: "/api/trpc",
+        url: window.location.protocol === "file:" ? "https://rdx-civil-qm.onrender.com/api/trpc" : "/api/trpc",
         transformer: superjson,
         headers() {
           const token = getAuthToken();
