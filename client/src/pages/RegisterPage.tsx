@@ -19,7 +19,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 export default function RegisterPage() {
   const { data: projects } = trpc.projects.list.useQuery();
-  const [f, setF] = useState({ projectId: "", category: "", status: "", from: "", to: "" });
+  const [f, setF] = useState({ projectId: "", category: "", status: "", from: "", to: "", search: "", layer: "" });
 
   const { data: rows, refetch, isLoading } = trpc.entries.list.useQuery({
     projectId: f.projectId ? parseInt(f.projectId) : undefined,
@@ -30,9 +30,17 @@ export default function RegisterPage() {
   });
   const remove = trpc.entries.delete.useMutation();
 
-  const filtered = (rows || []).filter((r: any) =>
-    !f.category || r.master?.category === f.category
-  );
+  const layers = [...new Set((rows || []).map((r: any) => r.layer).filter(Boolean))];
+  const filtered = (rows || []).filter((r: any) => {
+    if (f.category && r.master?.category !== f.category) return false;
+    if (f.layer && r.layer !== f.layer) return false;
+    if (f.search) {
+      const q = f.search.toLowerCase();
+      const hay = [r.sampleId, r.master?.name, r.layer, r.chainage, r.inputs?.site_name].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
   // --- Test Planner summary strip ---
   const [plan, setPlan] = useState({ workItem: "Earthwork" as WorkItem, qty: "", unit: "cum" });
@@ -62,6 +70,8 @@ export default function RegisterPage() {
 
       {/* Filters */}
       <div className="qm-card space-y-2 no-print">
+        <input className="qm-input !py-2 text-sm" placeholder="Search sample no / test / site / chainage"
+          value={f.search} onChange={(e) => setF({ ...f, search: e.target.value })} />
         <div className="grid grid-cols-2 gap-2">
           <select className="qm-input !py-2 text-sm" value={f.projectId}
             onChange={(e) => setF({ ...f, projectId: e.target.value })}>
@@ -80,8 +90,15 @@ export default function RegisterPage() {
             <option value="">All status</option>
             <option>Pass</option><option>Fail</option><option>Pending</option><option>Indicative</option>
           </select>
+          <select className="qm-input !py-2 text-sm" value={f.layer}
+            onChange={(e) => setF({ ...f, layer: e.target.value })}>
+            <option value="">All layers</option>
+            {layers.map((l: any) => <option key={l} value={l}>{l}</option>)}
+          </select>
           <input type="date" className="qm-input !py-2 text-sm" value={f.from}
             onChange={(e) => setF({ ...f, from: e.target.value })} />
+          <input type="date" className="qm-input !py-2 text-sm" value={f.to}
+            onChange={(e) => setF({ ...f, to: e.target.value })} />
         </div>
         <div className="text-xs text-slate-500 text-right">{filtered.length} record(s)</div>
       </div>

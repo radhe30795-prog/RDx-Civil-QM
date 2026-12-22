@@ -4,6 +4,7 @@ import { trpc } from "../lib/trpc";
 
 export default function ProjectsPage() {
   const { data: projects, refetch, isLoading } = trpc.projects.list.useQuery();
+  const { data: entries } = trpc.entries.list.useQuery({ limit: 300 });
   const create = trpc.projects.create.useMutation();
   const remove = trpc.projects.delete.useMutation();
   const [show, setShow] = useState(false);
@@ -35,6 +36,11 @@ export default function ProjectsPage() {
               <div className="font-bold">{p.name}</div>
               <div className="text-xs text-slate-500">
                 {[p.packageNo, p.client, p.location].filter(Boolean).join(" • ")}
+              </div>
+              <div className="text-xs mt-1 font-semibold text-[#142B4A]">
+                {(entries || []).filter((e: any) => e.projectId === p.id).length} test(s)
+                {(entries || []).some((e: any) => e.projectId === p.id) &&
+                  ` • Last: ${String((entries || []).filter((e: any) => e.projectId === p.id)[0]?.testDate || "").slice(0, 10)}`}
               </div>
             </div>
             <button
