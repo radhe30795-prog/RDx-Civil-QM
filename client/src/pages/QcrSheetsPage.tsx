@@ -99,6 +99,7 @@ export default function QcrSheetsPage() {
   const [freqOverride, setFreqOverride] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
   const [selectedTest, setSelectedTest] = useState("ALL");
+  const [step, setStep] = useState(1);
   const [reportMode, setReportMode] = useState<"combined" | "individual">("combined");
   const [selectedLayer, setSelectedLayer] = useState("ALL");
   const [demoSeed, setDemoSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -193,13 +194,14 @@ export default function QcrSheetsPage() {
 
       <div className="qm-card no-print !p-3">
         <div className="grid grid-cols-4 text-center text-[10px] font-bold">
-          <span className="text-[#142B4A]">01<br/>Project</span>
-          <span className="text-[#142B4A]">02<br/>Works</span>
-          <span className="text-[#142B4A]">03<br/>Report Type</span>
-          <span className="text-[#142B4A]">04<br/>Generate</span>
+          <button onClick={() => setStep(1)} className={step === 1 ? "text-[#2563EB]" : "text-slate-400"}>01<br/>Project</button>
+          <button onClick={() => setStep(2)} className={step === 2 ? "text-[#2563EB]" : "text-slate-400"}>02<br/>Works</button>
+          <button onClick={() => setStep(3)} className={step === 3 ? "text-[#2563EB]" : "text-slate-400"}>03<br/>Report Type</button>
+          <button onClick={() => setStep(4)} className={step === 4 ? "text-[#2563EB]" : "text-slate-400"}>04<br/>Generate</button>
         </div>
       </div>
       <div className="qm-card space-y-3 no-print">
+        {step === 1 && (<>
         <h3 className="font-bold text-sm uppercase text-[#142B4A]">Step 01 — Project Details</h3>
         <div>
           <label className="qm-label">Project</label>
@@ -223,7 +225,15 @@ export default function QcrSheetsPage() {
             Printed on every generated sheet. Package name comes from the project above.
           </p>
         </div>
+        </>)}
+        {step === 2 && (<>
         <h3 className="font-bold text-sm uppercase text-[#142B4A] pt-2">Step 02 — Construction Works</h3>
+        <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+          {["BM — Bituminous Macadam","DBM — Dense Bituminous Macadam","BC — Bituminous Concrete","Prime Coat","Tack Coat"].map((x) => (
+            <span key={x} className="bg-slate-50 border border-slate-200 rounded-lg px-1 py-2">{x}</span>
+          ))}
+        </div>
+        <p className="text-[11px] text-slate-500">BM / DBM / BC / Prime / Tack — alag layer cards (UI preview, calculation abhi BT area se hi chalega).</p>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="qm-label">Earthwork (cum)</label>
@@ -318,6 +328,8 @@ export default function QcrSheetsPage() {
               onChange={(e) => setGsbArea(e.target.value)} placeholder="For FDD" />
           </div>
         </div>
+        </>)}
+        {step === 3 && (
         <div>
           <h3 className="font-bold text-sm uppercase text-[#142B4A] pt-2">Step 03 — Report Configuration</h3>
           <label className="qm-label">Sheet type</label>
@@ -369,9 +381,26 @@ export default function QcrSheetsPage() {
             </>
           )}
         </div>
+        )}
+        {step === 4 && (
+          <div className="text-sm space-y-1">
+            <h3 className="font-bold text-sm uppercase text-[#142B4A]">Step 04 — Review & Generate</h3>
+            <div>Project: <b>{projectName || road || "—"}</b></div>
+            <div>Site: <b>{siteName || "—"}</b></div>
+            <div>Earthwork: <b>{ewQty || 0} cum</b> • GSB: <b>{gsbQty || 0} cum</b> • WMM: <b>{wmmQty || 0} cum</b></div>
+            <div>BT: <b>{btArea || 0} sqm</b> • Concrete: <b>{concQty || 0} cum</b> • MSS: <b>{mssArea || 0} sqm</b></div>
+            <div>Sheet type: <b>{mode === "demo" ? "Demo PASS Sheets" : "Blank Sheets"}</b> • Mode: <b>{reportMode}</b></div>
+          </div>
+        )}
+        <div className="flex gap-2">
+          {step > 1 && <button className="qm-btn flex-1 border-2 border-slate-200 bg-white" onClick={() => setStep(step - 1)}>Back</button>}
+          {step < 4 && <button className="qm-btn qm-btn-primary flex-1" onClick={() => setStep(step + 1)}>Continue</button>}
+        </div>
+        {step === 4 && (
         <button className="qm-btn qm-btn-primary w-full" onClick={() => { setGenerated(true); setDemoSeed(Math.floor(Math.random() * 100000)); setCurrent(0); }}>
           <FileStack size={18} /> Generate Sheets
         </button>
+        )}
       </div>
 
       {generated && sheets.length === 0 && (
