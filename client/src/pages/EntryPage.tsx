@@ -202,7 +202,7 @@ export default function EntryPage({ code }: { code: string }) {
       />
 
       <div className="qm-card space-y-2">
-        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">3. Remarks</h3>
+        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">5. Remarks</h3>
         <label className="qm-label">Remarks</label>
         <textarea className="qm-input" rows={2} value={ctx.remarks}
           onChange={(e) => setCtx({ ...ctx, remarks: e.target.value })} />

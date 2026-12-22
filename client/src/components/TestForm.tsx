@@ -65,7 +65,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
           <Clock size={28} />
         )}
         <div>
-          <div className="font-bold text-lg">{result.status.toUpperCase()}</div>
+          <div className="font-bold text-lg">{result.status === "Pending" ? "AWAITING INPUT" : result.status.toUpperCase()}</div>
           <div className="text-xs opacity-80">{def.isCode}</div>
         </div>
       </div>
@@ -152,7 +152,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
 
       {/* Calculated results */}
       <div className="qm-card space-y-2">
-        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Calculated results</h3>
+        <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">3. Calculated Results</h3>
         <div className="divide-y divide-slate-100">
           {calcs.map((c) => (
             <div key={c.key} className="flex justify-between py-2 text-sm">
@@ -169,7 +169,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
       {/* Limits */}
       {result.limits.length > 0 && (
         <div className="qm-card space-y-2">
-          <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">Specification checks</h3>
+          <h3 className="font-bold text-sm text-slate-700 uppercase tracking-wide">4. Specification Checks</h3>
           <div className="space-y-2">
             {result.limits.map((l, i) => (
               <div
@@ -194,7 +194,7 @@ export default function TestForm({ def, initialInputs, onSubmit, submitLabel, su
       )}
 
       <button
-        className="qm-btn qm-btn-primary w-full"
+        className="qm-btn qm-btn-primary w-full sticky bottom-20 z-10 shadow-lg"
         disabled={submitting || result.status === "Pending"}
         onClick={() => onSubmit(inputs)}
       >
