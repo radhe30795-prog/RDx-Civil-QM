@@ -2,6 +2,7 @@ import { Printer, Camera } from "lucide-react";
 import { trpc } from "../lib/trpc";
 import { getTestDef, computeTest } from "../../../shared/testDefinitions";
 import QcrSheet from "../components/QcrSheet";
+import { downloadSheetsPdf } from "../lib/downloadPdf";
 
 /** Printable test report — QCR register format with graphs where required. */
 export default function ReportPage({ id }: { id: string }) {
@@ -26,8 +27,11 @@ export default function ReportPage({ id }: { id: string }) {
 
   return (
     <div className="space-y-3">
-      <button className="qm-btn qm-btn-primary no-print w-full" onClick={() => { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }}>
-        <Printer size={18} /> Print / Save as PDF
+      <button className="qm-btn qm-btn-primary no-print w-full" onClick={async () => {
+        try { await downloadSheetsPdf("RDx-Test-Report.pdf"); }
+        catch { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }
+      }}>
+        <Printer size={18} /> Download PDF
       </button>
       <a href={`/photos/${project?.id ?? ""}`} className="qm-btn qm-btn-accent no-print w-full">
         <Camera size={18} /> SQM / NQM Photo Sheet (this project)
