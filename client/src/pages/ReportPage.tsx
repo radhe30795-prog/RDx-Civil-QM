@@ -29,7 +29,7 @@ export default function ReportPage({ id }: { id: string }) {
     <div className="space-y-3">
       <button className="qm-btn qm-btn-primary no-print w-full" onClick={async () => {
         try { await downloadSheetsPdf("RDx-Test-Report.pdf"); }
-        catch { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }
+        catch (e: any) { alert("PDF nahi bana: " + (e?.message || e)); }
       }}>
         <Printer size={18} /> Download PDF
       </button>

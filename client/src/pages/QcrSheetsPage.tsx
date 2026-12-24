@@ -508,7 +508,7 @@ export default function QcrSheetsPage() {
           </div>
           <button className="qm-btn qm-btn-primary no-print w-full" onClick={async () => {
             try { await downloadSheetsPdf("RDx-QCR-Report.pdf"); setShareHint("PDF Downloads folder me save ho gaya."); }
-            catch { const b=(window as any).RDxPrint; if (b && b.print) b.print(); else window.print(); }
+            catch (e: any) { alert("PDF nahi bana: " + (e?.message || e)); }
           }}>
             <Printer size={18} /> Download PDF
           </button>
